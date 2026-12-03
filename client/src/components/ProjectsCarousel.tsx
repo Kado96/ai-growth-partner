@@ -30,8 +30,8 @@ const defaultProjects = [
 
 const ProjectsCarousel = () => {
   const { config } = useConfig();
-  const projects = config?.projects?.items && config.projects.items.length > 0 
-    ? config.projects.items 
+  const projects = config?.projects?.items && config.projects.items.length > 0
+    ? config.projects.items
     : defaultProjects;
   const sectionTitle = config?.projects?.title || "Nos Projets en Action";
   const sectionSubtitle = config?.projects?.subtitle || "Démonstrations Pro";
@@ -60,9 +60,9 @@ const ProjectsCarousel = () => {
           next();
           return 0;
         }
-        return p + 2;
+        return p + 4;
       });
-    }, 100);
+    }, 200);
     return () => clearInterval(interval);
   }, [next, isPlaying, projects.length]);
 
@@ -70,19 +70,18 @@ const ProjectsCarousel = () => {
   const project = projects[current] || projects[0];
 
   return (
-    <section id="projects" className="bg-background relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_right,_hsl(260_80%_62%_/_0.06),_transparent_60%)]" />
-      <div className="container-narrow section-padding relative z-10">
+    <section id="projects" className="bg-slate-900 relative overflow-hidden border-y border-slate-800">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl py-16 md:py-24 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 font-display font-semibold text-accent text-xs tracking-widest uppercase mb-4">
+          <span className="text-amber-400 font-body font-bold text-xs uppercase tracking-widest bg-amber-500/10 border border-amber-500/20 px-4 py-1.5 rounded-full inline-block mb-3">
             {sectionSubtitle}
           </span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white mt-3">{sectionTitle}</h2>
+          <h2 className="font-display font-extrabold text-3xl md:text-5xl text-white mt-2">{sectionTitle}</h2>
         </motion.div>
 
         <div className="relative">
@@ -95,8 +94,7 @@ const ProjectsCarousel = () => {
               transition={{ duration: 0.5 }}
               className="grid lg:grid-cols-2 gap-8 items-center"
             >
-              {/* Lecteur Vidéo / Média Premium */}
-              <div className="rounded-3xl overflow-hidden glow-border relative group aspect-video bg-slate-900 shadow-2xl">
+              <div className="rounded-3xl overflow-hidden relative group aspect-video bg-slate-950 shadow-2xl border border-slate-700">
                 {isPlaying && project.youtubeId ? (
                   <iframe
                     src={`https://www.youtube.com/embed/${project.youtubeId}?autoplay=1`}
@@ -106,59 +104,72 @@ const ProjectsCarousel = () => {
                   />
                 ) : (
                   <div
-                    className={`relative w-full h-full ${project.youtubeId ? 'cursor-pointer' : ''}`}
-                    onClick={() => { if (project.youtubeId) setIsPlaying(true); }}
+                    className={`relative w-full h-full ${project.youtubeId ? "cursor-pointer" : ""}`}
+                    onClick={() => {
+                      if (project.youtubeId) setIsPlaying(true);
+                    }}
                   >
-                    <img 
+                    <img
                       src={
                         project.imagePath
                           ? getMediaUrl(project.imagePath)
                           : project.youtubeId
                             ? `https://img.youtube.com/vi/${project.youtubeId}/hqdefault.jpg`
-                            : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
-                      } 
-                      alt={project.title} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                            : getMediaUrl("/media/projet-umurerwa.png")
+                      }
+                      alt={project.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80';
+                        (e.target as HTMLImageElement).src = getMediaUrl("/media/projet-umurerwa.png");
                       }}
                     />
                     {project.youtubeId && (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-20 h-20 rounded-full bg-accent/90 flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
-                          <Play className="text-white ml-1" size={32} fill="currentColor" />
+                        <div className="w-20 h-20 rounded-full bg-amber-500 flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
+                          <Play className="text-slate-950 ml-1" size={32} fill="currentColor" />
                         </div>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
                   </div>
                 )}
               </div>
 
               <div>
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cta/10 border border-cta/20 font-body text-xs text-cta font-medium mb-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 font-body text-xs text-amber-300 font-medium mb-3">
                   {project.client}
                 </span>
                 <h3 className="font-display font-bold text-2xl text-white mt-2 mb-4">{project.title}</h3>
-                <p className="font-body text-muted-foreground mb-6 leading-relaxed">{project.description}</p>
-                <div className="inline-flex items-center gap-3 glass-card px-6 py-4 border-cta/20 bg-cta/5">
-                  <TrendingUp className="text-cta" size={24} />
+                <p className="font-body text-slate-300 mb-6 leading-relaxed">{project.description}</p>
+                <div className="inline-flex items-center gap-3 bg-slate-800/80 border border-slate-700 px-6 py-4 rounded-2xl">
+                  <TrendingUp className="text-amber-400" size={24} />
                   <div>
-                    <p className="text-cta font-display font-black text-lg leading-none">{project.impact.split(' ')[0]}</p>
-                    <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">{project.impact.split(' ').slice(1).join(' ')}</p>
+                    <p className="text-amber-400 font-display font-black text-lg leading-none">
+                      {project.impact.split(" ")[0]}
+                    </p>
+                    <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">
+                      {project.impact.split(" ").slice(1).join(" ")}
+                    </p>
                   </div>
                 </div>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          {/* Controls */}
           <div className="flex items-center justify-between mt-12">
             <div className="flex gap-3">
-              <button onClick={prev} className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 hover:border-accent/30 transition-all text-white">
+              <button
+                onClick={prev}
+                className="w-12 h-12 rounded-2xl border border-slate-700 bg-slate-800/80 flex items-center justify-center hover:bg-amber-500 hover:text-slate-950 hover:border-amber-500 transition-all text-white"
+                aria-label="Projet précédent"
+              >
                 <ChevronLeft size={20} />
               </button>
-              <button onClick={next} className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 hover:border-accent/30 transition-all text-white">
+              <button
+                onClick={next}
+                className="w-12 h-12 rounded-2xl border border-slate-700 bg-slate-800/80 flex items-center justify-center hover:bg-amber-500 hover:text-slate-950 hover:border-amber-500 transition-all text-white"
+                aria-label="Projet suivant"
+              >
                 <ChevronRight size={20} />
               </button>
             </div>
@@ -167,13 +178,21 @@ const ProjectsCarousel = () => {
               {projects.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => { setCurrent(i); setProgress(0); setIsPlaying(false); }}
-                  className="relative w-16 h-1.5 bg-white/10 rounded-full overflow-hidden cursor-pointer"
+                  onClick={() => {
+                    setCurrent(i);
+                    setProgress(0);
+                    setIsPlaying(false);
+                  }}
+                  className="relative w-16 h-1.5 bg-slate-700 rounded-full overflow-hidden cursor-pointer"
+                  aria-label={`Projet ${i + 1}`}
                 >
                   {i === current && (
-                    <div className="absolute inset-y-0 left-0 bg-accent rounded-full transition-all" style={{ width: `${progress}%` }} />
+                    <div
+                      className="absolute inset-y-0 left-0 bg-amber-400 rounded-full transition-all"
+                      style={{ width: `${progress}%` }}
+                    />
                   )}
-                  {i < current && <div className="absolute inset-0 bg-accent/40 rounded-full" />}
+                  {i < current && <div className="absolute inset-0 bg-amber-400/40 rounded-full" />}
                 </button>
               ))}
             </div>

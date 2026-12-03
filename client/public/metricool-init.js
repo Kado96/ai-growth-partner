@@ -1,4 +1,8 @@
 (function () {
+  // En environnement local ou dev, ne pas charger le tracker externe pour éviter les erreurs 404/ERR_NAME_NOT_RESOLVED
+  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    return;
+  }
   var script = document.createElement("script");
   script.src = "https://tracker.metricool.com/resources/be.js";
   script.async = true;

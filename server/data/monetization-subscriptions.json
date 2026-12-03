@@ -1,0 +1,64 @@
+{
+  "subscriptions": [
+    {
+      "id": "sub_1795703627954_324269",
+      "userKey": "email:test@kora.bi",
+      "userId": null,
+      "email": "test@kora.bi",
+      "planId": "hireme_standard",
+      "planCode": "PREMIUM_STANDARD",
+      "status": "pending",
+      "startsAt": "2026-11-26T14:33:47.954Z",
+      "endsAt": null,
+      "autoRenew": false,
+      "transactionId": null,
+      "createdAt": "2026-11-26T14:33:47.954Z",
+      "updatedAt": "2026-11-26T14:33:47.954Z"
+    },
+    {
+      "id": "sub_1795801040851_967145",
+      "userKey": "email:koraagency256@gmail.com",
+      "userId": null,
+      "email": "koraagency256@gmail.com",
+      "planId": "hireme_standard",
+      "planCode": "PREMIUM_STANDARD",
+      "status": "pending",
+      "startsAt": "2026-11-27T17:37:20.850Z",
+      "endsAt": null,
+      "autoRenew": false,
+      "transactionId": null,
+      "createdAt": "2026-11-27T17:37:20.850Z",
+      "updatedAt": "2026-11-27T17:37:20.850Z"
+    },
+    {
+      "id": "sub_1795801043561_967316",
+      "userKey": "email:koraagency256@gmail.com",
+      "userId": null,
+      "email": "koraagency256@gmail.com",
+      "planId": "hireme_standard",
+      "planCode": "PREMIUM_STANDARD",
+      "status": "pending",
+      "startsAt": "2026-11-27T17:37:23.561Z",
+      "endsAt": null,
+      "autoRenew": false,
+      "transactionId": null,
+      "createdAt": "2026-11-27T17:37:23.561Z",
+      "updatedAt": "2026-11-27T17:37:23.561Z"
+    },
+    {
+      "id": "sub_1795802329850_8964",
+      "userKey": "email:koraagency256@gmail.com",
+      "userId": null,
+      "email": "koraagency256@gmail.com",
+      "planId": "hireme_standard",
+      "planCode": "PREMIUM_STANDARD",
+      "status": "pending",
+      "startsAt": "2026-11-27T17:58:49.850Z",
+      "endsAt": null,
+      "autoRenew": false,
+      "transactionId": null,
+      "createdAt": "2026-11-27T17:58:49.850Z",
+      "updatedAt": "2026-11-27T17:58:49.850Z"
+    }
+  ]
+}

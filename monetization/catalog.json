@@ -1,0 +1,66 @@
+{
+  "currency": "BIF",
+  "offers": [
+    {
+      "id": "plan_free",
+      "type": "subscription",
+      "code": "FREE",
+      "name": "Gratuit",
+      "description": "Opportunités Burundi — catalogue public + 1 annonce personnalisée par email et par mois. Pas de CV.",
+      "price": 0,
+      "currency": "BIF",
+      "durationDays": 3650,
+      "features": {
+        "cvUpload": false,
+        "cvBuilder": false,
+        "aiCvParse": 0,
+        "matchedOffersPerMonth": 1,
+        "matchedDelivery": "email_only",
+        "whatsapp": false,
+        "tracking": "none",
+        "inAppMatches": false
+      },
+      "isActive": true
+    },
+    {
+      "id": "hireme_student",
+      "type": "subscription",
+      "code": "PREMIUM_STUDENT",
+      "name": "Premium Élève / Étudiant",
+      "description": "Accès illimité + Alertes WhatsApp (réservé aux étudiants)",
+      "price": 2000,
+      "currency": "BIF",
+      "durationDays": 30,
+      "features": {
+        "maxMonthlyOpportunities": -1,
+        "cvTailoring": -1,
+        "cvUpload": true,
+        "inAppMatches": true,
+        "whatsapp": true,
+        "tracking": "full",
+        "price": 2000
+      },
+      "isActive": true
+    },
+    {
+      "id": "hireme_standard",
+      "type": "subscription",
+      "code": "PREMIUM_STANDARD",
+      "name": "Premium Standard",
+      "description": "Accès illimité + Alertes WhatsApp pour fonctionnaires, salariés et chercheurs d'emploi",
+      "price": 5000,
+      "currency": "BIF",
+      "durationDays": 30,
+      "features": {
+        "maxMonthlyOpportunities": -1,
+        "cvTailoring": -1,
+        "cvUpload": true,
+        "inAppMatches": true,
+        "whatsapp": true,
+        "tracking": "full",
+        "price": 5000
+      },
+      "isActive": true
+    }
+  ]
+}

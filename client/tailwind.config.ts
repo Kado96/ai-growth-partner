@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["'Plus Jakarta Sans'", "sans-serif"],
-        body: ["'Inter'", "sans-serif"],
+        display: ["'Playfair Display'", "'Georgia'", "serif"],
+        body: ["'Inter'", "'Segoe UI'", "Roboto", "'Helvetica Neue'", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -56,6 +56,20 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         "section-alt": "hsl(var(--section-alt))",
+        "letter-red": "hsl(var(--letter-red))",
+        "letter-orange": "hsl(var(--letter-orange))",
+        "letter-yellow": "hsl(var(--letter-yellow))",
+        "letter-green": "hsl(var(--letter-green))",
+        "letter-teal": "hsl(var(--letter-teal))",
+        "letter-blue": "hsl(var(--letter-blue))",
+        "letter-indigo": "hsl(var(--letter-indigo))",
+        "letter-purple": "hsl(var(--letter-purple))",
+        "letter-pink": "hsl(var(--letter-pink))",
+        "letter-rose": "hsl(var(--letter-rose))",
+        "letter-lime": "hsl(var(--letter-lime))",
+        "letter-cyan": "hsl(var(--letter-cyan))",
+        "letter-amber": "hsl(var(--letter-amber))",
+        "letter-sky": "hsl(var(--letter-sky))",
       },
       borderRadius: {
         lg: "var(--radius)",

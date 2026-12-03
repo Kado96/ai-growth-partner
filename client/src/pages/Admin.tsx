@@ -8,8 +8,10 @@ import {
   Settings, Layout, MessageSquare, Save, LogOut,
   Trash2, Plus, Globe, Sparkles, AlertCircle,
   ChevronRight, Layers, CreditCard, Image as ImageIcon, UploadCloud,
-  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply
+  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply,
+  Briefcase
 } from 'lucide-react';
+import AdminOpportunites from '@/components/AdminOpportunites';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription
 } from "@/components/ui/dialog";
@@ -546,6 +548,7 @@ const Admin = () => {
             { id: 'news', label: 'Ticker', icon: MessageSquare },
             { id: 'medias', label: 'Médias', icon: ImageIcon },
             { id: 'social', label: 'n8n', icon: Zap },
+            { id: 'opportunites', label: 'Offres', icon: Briefcase },
             { id: 'alexa-brain', label: 'Alexa', icon: Brain },
             { id: 'expertise', label: 'Blogs', icon: BookOpen },
             { id: 'stats', label: 'Stats', icon: Activity },
@@ -577,6 +580,7 @@ const Admin = () => {
             { id: 'news', label: 'Notifications Ticker', icon: MessageSquare },
             { id: 'medias', label: 'Médiathèque', icon: ImageIcon },
             { id: 'social', label: 'Automatisations n8n', icon: Zap },
+            { id: 'opportunites', label: 'Opportunités Burundi', icon: Briefcase },
             { id: 'alexa-brain', label: 'Cerveau Alexa', icon: Brain },
             { id: 'expertise', label: 'Expertise (Blogs)', icon: BookOpen },
             { id: 'stats', label: 'Statistiques Visiteurs', icon: Activity },
@@ -1152,13 +1156,13 @@ const Admin = () => {
                     <div className="bg-white/5 p-6 sm:p-8 rounded-[32px] border border-white/5 space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="space-y-2">
-                          <label htmlFor="blog-service" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">Service Lié (Optionnel)</label>
+                          <label htmlFor="blog-service" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">Service Lié (Optionnel)</label>
                           <select
                             id="blog-service"
                             name="blog-service"
                             value={newBlog.serviceId}
                             onChange={(e) => setNewBlog({ ...newBlog, serviceId: e.target.value, slug: newBlog.slug || e.target.value })}
-                            className="w-full bg-slate-900 border-white/10 h-14 rounded-2xl px-4 text-white focus:border-accent ring-0 outline-none"
+                            className="w-full bg-slate-900 border border-slate-700 h-14 rounded-2xl px-4 text-white text-base font-semibold focus:border-blue-500 ring-0 outline-none"
                           >
                             <option value="">Aucun service spécifique...</option>
                             {editedConfig.services?.items?.map((s: any) => (
@@ -1167,24 +1171,24 @@ const Admin = () => {
                           </select>
                         </div>
                         <div className="space-y-2">
-                          <label htmlFor="blog-slug" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">URL personnalisée (slug)</label>
+                          <label htmlFor="blog-slug" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">URL personnalisée (slug)</label>
                           <Input
                             id="blog-slug"
                             name="blog-slug"
                             value={newBlog.slug}
                             onChange={(e) => setNewBlog({ ...newBlog, slug: e.target.value.toLowerCase().replace(/ /g, '-') })}
-                            className="bg-slate-900 border-white/10 h-14 rounded-2xl"
+                            className="bg-slate-900 border-slate-700 h-14 rounded-2xl text-white text-base font-semibold placeholder:text-slate-500 focus:border-blue-500"
                             placeholder="ex: conseils-strategiques"
                           />
                         </div>
                         <div className="space-y-2">
-                          <label htmlFor="blog-title" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">Titre de l'Article Premium</label>
+                          <label htmlFor="blog-title" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">Titre de l'Article Premium</label>
                           <Input
                             id="blog-title"
                             name="blog-title"
                             value={newBlog.title}
                             onChange={(e) => setNewBlog({ ...newBlog, title: e.target.value })}
-                            className="bg-slate-900 border-white/10 h-14 rounded-2xl"
+                            className="bg-slate-900 border-slate-700 h-14 rounded-2xl text-white text-base font-bold placeholder:text-slate-500 focus:border-blue-500"
                             placeholder="Ex: Stratégies de croissance..."
                           />
                         </div>
@@ -1192,25 +1196,25 @@ const Admin = () => {
 
                       <div className="space-y-2">
                         <div className="flex justify-between items-center mb-1">
-                          <label htmlFor="blog-content" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">Contenu Riche (Markdown)</label>
+                          <label htmlFor="blog-content" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">Contenu Riche (Markdown)</label>
                           <div className="flex gap-2">
                             <span
                               onClick={() => insertAtCursor("\n\n## Nouveau Titre\n\n")}
-                              className="text-[10px] bg-white/5 px-2.5 py-1 rounded-md cursor-pointer hover:bg-accent/20 transition-colors font-bold text-slate-300"
+                              className="text-xs bg-slate-800 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-600 transition-colors font-bold text-white border border-slate-700"
                             >
                               + Titre (H2)
                             </span>
                             <span
                               onClick={() => insertAtCursor("\n\n### Sous-titre\n\n")}
-                              className="text-[10px] bg-white/5 px-2.5 py-1 rounded-md cursor-pointer hover:bg-accent/20 transition-colors font-bold text-slate-300"
+                              className="text-xs bg-slate-800 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-600 transition-colors font-bold text-white border border-slate-700"
                             >
                               + Sous-titre (H3)
                             </span>
                             <span
                               onClick={() => insertAtCursor(" **texte en gras** ")}
-                              className="text-[10px] bg-white/5 px-2.5 py-1 rounded-md cursor-pointer hover:bg-accent/20 transition-colors font-bold text-slate-300"
+                              className="text-xs bg-slate-800 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-600 transition-colors font-bold text-white border border-slate-700"
                             >
-                              B
+                              B Gras
                             </span>
                           </div>
                         </div>
@@ -1221,32 +1225,32 @@ const Admin = () => {
                           rows={15}
                           value={newBlog.content}
                           onChange={(e) => setNewBlog({ ...newBlog, content: e.target.value })}
-                          className="bg-slate-900 border-white/10 font-mono text-sm rounded-[2rem] p-6 focus:ring-accent/20 min-h-[400px]"
+                          className="bg-slate-900 border-slate-700 font-mono text-base text-slate-100 rounded-[2rem] p-6 focus:ring-blue-500/20 min-h-[420px] leading-relaxed"
                           placeholder="# Introduction...\n\nÉcrivez ici le texte de votre article. Utilisez la médiathèque à droite pour poser des visuels..."
                         />
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                          <label htmlFor="blog-tags" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">Tags (Séparés par virgules)</label>
+                          <label htmlFor="blog-tags" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">Tags (Séparés par virgules)</label>
                           <Input
                             id="blog-tags"
                             name="blog-tags"
                             value={newBlog.tags}
                             onChange={(e) => setNewBlog({ ...newBlog, tags: e.target.value })}
-                            className="bg-slate-900 border-white/10 h-12 rounded-xl"
+                            className="bg-slate-900 border-slate-700 h-12 rounded-xl text-white text-sm font-semibold placeholder:text-slate-500"
                             placeholder="Fintech, Mobile Money, Lumicash"
                           />
                         </div>
                         <div className="space-y-2">
-                          <label htmlFor="blog-time" className="text-[10px] uppercase font-black text-accent tracking-[0.2em]">Temps de lecture (min)</label>
+                          <label htmlFor="blog-time" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">Temps de lecture (min)</label>
                           <Input
                             id="blog-time"
                             name="blog-time"
                             type="number"
                             value={newBlog.readingTime}
                             onChange={(e) => setNewBlog({ ...newBlog, readingTime: parseInt(e.target.value) || 5 })}
-                            className="bg-slate-900 border-white/10 h-12 rounded-xl"
+                            className="bg-slate-900 border-slate-700 h-12 rounded-xl text-white text-sm font-semibold"
                           />
                         </div>
                       </div>
@@ -1766,6 +1770,10 @@ const Admin = () => {
                   </div>
                 </div>
               </div>
+            )}
+
+            {activeTab === 'opportunites' && (
+              <AdminOpportunites token={token} />
             )}
 
             {activeTab === 'alexa-brain' && (

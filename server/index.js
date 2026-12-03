@@ -61,12 +61,38 @@ app.use((req, res, next) => {
 const sequelize = require('./config/database');
 require('./models/ContactMessage');
 require('./models/Media');
+require('./models/hiremeAssociations');
 const Visitor = require('./models/Visitor');
 const mediaRoutes = require('./routes/mediaRoutes');
+const hiremeRoutes = require('./routes/hiremeRoutes');
+const { mountHireMeMonetization } = require('./services/monetizationMount');
+const { startJobRefreshScheduler } = require('./services/jobRefreshScheduler');
 
-// Synchronisation DB au démarrage (alter: false pour stabilité prod)
-sequelize.sync({ alter: false }).then(() => {
-    console.log("[INIT] Base de données Sequelize synchronisée.");
+// Synchronisation DB au démarrage (alter: true en local pour nouvelles tables HireMe)
+const syncAlter = process.env.NODE_ENV !== 'production' || process.env.HIREME_SYNC_ALTER === '1';
+sequelize.sync({ alter: syncAlter }).then(async () => {
+    console.log(`[INIT] Base de données Sequelize synchronisée (alter=${syncAlter}).`);
+    try {
+        const { JobOffer, JobSource } = require('./models/hiremeAssociations');
+        const sourceCount = await JobSource.count();
+        if (sourceCount === 0) {
+            await JobSource.bulkCreate([
+                { name: 'ReliefWeb', url: 'https://reliefweb.int/jobs', type: 'api', collectMethod: 'scheduler', isActive: true },
+                { name: 'Impactpool', url: 'https://www.impactpool.org', type: 'api', collectMethod: 'n8n', isActive: false },
+                { name: 'UN Careers', url: 'https://careers.un.org', type: 'api', collectMethod: 'n8n', isActive: false },
+                { name: 'Démo', url: null, type: 'manual', collectMethod: 'seed', isActive: true },
+            ]);
+            console.log('[INIT] Sources Opportunités seedées.');
+        }
+        const offerCount = await JobOffer.count({ where: { isActive: true } });
+        if (offerCount === 0) {
+            const { runJobCollection } = require('./services/jobCollectService');
+            const summary = await runJobCollection();
+            console.log('[INIT] Première collecte Opportunités:', summary.offerCount, 'offres');
+        }
+    } catch (seedErr) {
+        console.warn('[INIT] Seed Opportunités:', seedErr.message);
+    }
 }).catch(err => {
     console.error("[CRITICAL] Erreur de synchronisation DB:", err);
 });
@@ -94,6 +120,15 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // AfriPay webhook
+
+// HireMe — opportunités Burundi + auth candidats
+app.use('/api/hireme', hiremeRoutes);
+try {
+    mountHireMeMonetization(app);
+} catch (err) {
+    console.error('[INIT] Monetization mount failed:', err.message);
+}
 
 // Middleware de comptage des visiteurs (Filtrage des assets statiques & bot)
 app.use((req, res, next) => {
@@ -598,14 +633,27 @@ const sendClientAutoReply = async (type, data) => {
         const alexaPrompt = buildAlexaPrompt(config, context, matchedServices, []);
 
         let aiReply = null;
-        if (process.env.GEMINI_API_KEY) {
+        const confirmPrompt = `Le client ${data.name} vous a envoyé une demande (${type}). Rédigez une réponse professionnelle et personnalisée de confirmation en son nom.`;
+
+        // 1) Tentative OpenRouter (prioritaire)
+        if (process.env.OPENROUTER_API_KEY) {
             try {
-                aiReply = await generateWithGemini(alexaPrompt, `Le client ${data.name} vous a envoyé une demande (${type}). Rédigez une réponse professionnelle et personnalisée de confirmation en son nom.`);
+                aiReply = await generateWithOpenRouter(alexaPrompt, confirmPrompt);
+            } catch (orErr) {
+                console.warn('[AUTO_REPLY_OPENROUTER_FAIL]', orErr.message);
+            }
+        }
+
+        // 2) Fallback Gemini si OpenRouter échoue ou non configuré
+        if (!aiReply && process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'votre_cle_gemini_ici') {
+            try {
+                aiReply = await generateWithGemini(alexaPrompt, confirmPrompt);
             } catch (gemErr) {
                 console.warn('[AUTO_REPLY_GEMINI_FAIL]', gemErr.message);
             }
         }
 
+        // 3) Fallback alexaBrain (BM25 local)
         if (!aiReply) {
             aiReply = alexaBrain.query(userPrompt).reply;
         }
@@ -962,6 +1010,40 @@ ${matchedServices.length > 0 ? `PRIORITÉ discrète : "${matchedServices[0].titl
 ${historyText ? `HISTORIQUE :\n${historyText}` : ''}`;
 };
 
+const generateWithOpenRouter = async (systemPrompt, message) => {
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) {
+        throw new Error('OPENROUTER_API_KEY non configuré');
+    }
+    const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
+
+    const response = await axios.post(
+        'https://openrouter.ai/api/v1/chat/completions',
+        {
+            model: model,
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: message }
+            ]
+        },
+        {
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': 'https://kora-agency.com',
+                'X-Title': 'Kora Agency Alexa'
+            },
+            timeout: 8000
+        }
+    );
+
+    const reply = response.data?.choices?.[0]?.message?.content;
+    if (reply?.trim()) {
+        return reply.trim();
+    }
+    throw new Error('Réponse vide reçue d\'OpenRouter');
+};
+
 const generateWithGemini = async (systemPrompt, message) => {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     // Modèles rapides prioritaires pour une réponse conversationnelle immédiate style ChatGPT
@@ -1044,19 +1126,13 @@ app.post('/api/chat', async (req, res) => {
         // 1) Moteur local BM25 + intentions (marche SANS clé IA)
         const brain = await alexaBrain.answer(message, config, recentHistory);
 
-        const hasGemini = process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'votre_cle_gemini_ici';
+        // Construire l'historique lisible pour les LLM
+        const historyText = recentHistory.length > 0
+            ? recentHistory.map(m => `${m.from === 'user' ? 'Client' : 'Alexa'}: ${m.text}`).join('\n')
+            : '';
 
-        // 2) Gemini : génère une vraie réponse conversationnelle naturelle
-        if (hasGemini) {
-            try {
-                // Construire l'historique lisible pour Gemini
-                const historyText = recentHistory.length > 0
-                    ? recentHistory.map(m => `${m.from === 'user' ? 'Client' : 'Alexa'}: ${m.text}`).join('\n')
-                    : '';
-
-                // Prompt système concis et ciblé
-                // Prompt système concis, conversationnel et intelligent (style ChatGPT)
-                const systemPrompt = `Tu es Alexa, une Intelligence Artificielle et concierge digitale d'élite de Kora Agency (agence tech & digitale à Bujumbura, Burundi).
+        // Prompt système concis, conversationnel et intelligent (style ChatGPT)
+        const systemPrompt = `Tu es Alexa, une Intelligence Artificielle et concierge digitale d'élite de Kora Agency (agence tech & digitale à Bujumbura, Burundi).
 
 TON COMPORTEMENT & INTELLIGENCE :
 - Tu réponds comme ChatGPT : avec une intelligence fluide, naturelle, engageante et contextuelle.
@@ -1073,6 +1149,28 @@ ${brain.contextForLlm}
 
 ${historyText ? `HISTORIQUE DE LA CONVERSATION :\n${historyText}` : ''}`;
 
+        // 2) OpenRouter : prioritaire si OPENROUTER_API_KEY est défini
+        if (process.env.OPENROUTER_API_KEY) {
+            try {
+                const openRouterText = await generateWithOpenRouter(systemPrompt, message);
+                return res.json({
+                    response: openRouterText,
+                    mode: 'openrouter+bm25',
+                    intent: brain.intent,
+                    suggestions: brain.suggestions,
+                    hits: brain.hits,
+                });
+            } catch (orErr) {
+                console.error('[OPENROUTER_ERROR]', orErr.message);
+                // Fallback vers Gemini ou BM25
+            }
+        }
+
+        const hasGemini = process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'votre_cle_gemini_ici';
+
+        // 3) Gemini : alternative si OpenRouter échoue ou non configuré
+        if (hasGemini) {
+            try {
                 const geminiText = await generateWithGemini(systemPrompt, message);
                 return res.json({
                     response: geminiText,
@@ -1085,8 +1183,8 @@ ${historyText ? `HISTORIQUE DE LA CONVERSATION :\n${historyText}` : ''}`;
                 console.error('[GEMINI_ERROR]', aiErr.message);
                 // Fallback vers BM25 si Gemini échoue
             }
-        } else {
-            console.warn(`[${ASSISTANT_NAME}] Mode BM25 hors-ligne (pas de Gemini)`);
+        } else if (!process.env.OPENROUTER_API_KEY) {
+            console.warn(`[${ASSISTANT_NAME}] Mode BM25 hors-ligne (pas d'OpenRouter ni Gemini)`);
         }
 
         // Fallback BM25 offline (réponse pré-composée)
@@ -1259,6 +1357,24 @@ app.post('/api/blogs', requireAdmin, async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+app.put('/api/blogs/:id', requireAdmin, async (req, res) => {
+    try {
+        const blog = await Blog.findByPk(req.params.id);
+        if (!blog) return res.status(404).json({ error: "Blog non trouvé." });
+        const { title, content, image, tags, readingTime, slug, author } = req.body;
+        await blog.update({
+            ...(title && { title }),
+            ...(content !== undefined && { content }),
+            ...(image !== undefined && { image }),
+            ...(tags !== undefined && { tags }),
+            ...(readingTime && { readingTime }),
+            ...(slug && { slug }),
+            ...(author && { author })
+        });
+        res.json({ success: true, blog });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.delete('/api/blogs/:id', requireAdmin, async (req, res) => {
     try {
         const blog = await Blog.findByPk(req.params.id);
@@ -1363,4 +1479,9 @@ if (fs.existsSync(clientDistPath)) {
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Backend Kora Agency running on http://localhost:${PORT}`);
+    try {
+        startJobRefreshScheduler();
+    } catch (err) {
+        console.error('[INIT] HireMe scheduler failed:', err.message);
+    }
 });

@@ -1,0 +1,45 @@
+{
+  "currency": "BIF",
+  "offers": [
+    {
+      "id": "hireme_student",
+      "type": "subscription",
+      "code": "PREMIUM_STUDENT",
+      "name": "Premium Élève / Étudiant",
+      "price": 2000,
+      "currency": "BIF",
+      "durationDays": 30,
+      "description": "Accès illimité + Alertes WhatsApp (réservé aux étudiants)",
+      "features": {
+        "maxMonthlyOpportunities": -1,
+        "cvTailoring": -1,
+        "cvUpload": true,
+        "inAppMatches": true,
+        "whatsapp": true,
+        "tracking": "full",
+        "price": 2000
+      },
+      "isActive": true
+    },
+    {
+      "id": "hireme_standard",
+      "type": "subscription",
+      "code": "PREMIUM_STANDARD",
+      "name": "Premium Standard",
+      "price": 5000,
+      "currency": "BIF",
+      "durationDays": 30,
+      "description": "Accès illimité + Alertes WhatsApp pour fonctionnaires, salariés et chercheurs d'emploi",
+      "features": {
+        "maxMonthlyOpportunities": -1,
+        "cvTailoring": -1,
+        "cvUpload": true,
+        "inAppMatches": true,
+        "whatsapp": true,
+        "tracking": "full",
+        "price": 5000
+      },
+      "isActive": true
+    }
+  ]
+}

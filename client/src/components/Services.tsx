@@ -1,20 +1,20 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { 
-  Brain, Cog, Lightbulb, Palette, MessageSquare, 
-  Calendar, Hash, Smartphone, MapPin, Home, 
+import {
+  Brain, Cog, Lightbulb, Palette, MessageSquare,
+  Calendar, Hash, Smartphone, MapPin, Home,
   Video, Rocket, Zap, FileText, Settings, ChevronRight,
   Share2, Globe, Store, BarChart3, Package
 } from "lucide-react";
 import { useConfig } from "@/hooks/use-config";
 import { useQuote } from "@/hooks/use-quote";
-import { API_URL, getMediaUrl, extractBlogImage } from "@/lib/api";
+import { getMediaUrl, extractBlogImage } from "@/lib/api";
 import axios from "axios";
 
 const IconMap: Record<string, any> = {
-  Brain, Cog, Lightbulb, Palette, MessageSquare, 
-  Calendar, Hash, Smartphone, MapPin, Home, 
+  Brain, Cog, Lightbulb, Palette, MessageSquare,
+  Calendar, Hash, Smartphone, MapPin, Home,
   Video, Rocket, Zap, FileText, Settings,
   Share2, Globe, Store, BarChart3, Package
 };
@@ -40,45 +40,42 @@ const Services = () => {
 
   if (loading || !config) return null;
 
-  const { services = { 
-    title: "Nos Services", 
-    subtitle: "Kora Agency", 
-    description: "Chargement des services...", 
-    items: [] 
+  const { services = {
+    title: "Nos Services",
+    subtitle: "Kora Agency",
+    description: "Chargement des services...",
+    items: []
   } } = config;
 
   const serviceItems = Array.isArray(services.items) ? services.items : [];
 
   return (
-    <section id="services" className="bg-section-alt relative overflow-hidden section-padding">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(260_80%_62%_/_0.05),_transparent_70%)]" />
-      <div className="container-narrow relative z-10">
+    <section id="services" className="relative overflow-hidden py-16 md:py-24 bg-section-alt">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-14"
         >
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 font-display font-semibold text-accent text-xs tracking-widest uppercase mb-4">
+          <span className="text-amber-800 font-body font-bold text-xs uppercase tracking-widest bg-amber-500/10 border border-amber-500/20 px-4 py-1.5 rounded-full inline-block mb-3">
             {services.subtitle}
           </span>
-          <h2 className="font-display font-extrabold text-4xl sm:text-5xl text-foreground mt-3">{services.title}</h2>
-          <p className="font-body text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
+          <h2 className="font-display font-extrabold text-3xl md:text-5xl text-slate-900 mt-2">{services.title}</h2>
+          <p className="font-body text-slate-600 mt-4 max-w-2xl mx-auto text-lg">
             {services.description}
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {serviceItems.map((service: any, i: number) => {
             const Icon = IconMap[service.icon] || Brain;
             const isPremium = service.price >= 1000000;
             const sId = service.id || `service-${i}`;
-            
-            // 1. Trouver le blog dédié (le plus récent correspondant à ce service, exactement comme /api/blogs/:idOrSlug)
+
             const dedicatedBlog = blogs.find((b: any) => b.slug === sId || b.serviceId === sId);
             const dedicatedImg = extractBlogImage(dedicatedBlog?.content);
 
-            // 2. Si le blog dédié a une photo, la prendre. Sinon, chercher dans les autres blogs associés, puis fallback sur service.imagePath
             let extractedBlogImg: string | null = dedicatedImg;
             if (!extractedBlogImg) {
               const matchingBlogs = blogs.filter((b: any) => b.serviceId === sId || b.slug === sId);
@@ -91,9 +88,6 @@ const Services = () => {
               }
             }
 
-            // Priority: 1. Première image du blog dédié au service
-            //           2. Première image d'un autre blog associé
-            //           3. Image spécifique modifiée dans l'Admin (service.imagePath) si aucun blog n'a de photo
             const articleImageUrl = extractedBlogImg || service.imagePath || null;
 
             return (
@@ -103,39 +97,45 @@ const Services = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className={`glass-card p-8 transition-all duration-500 group relative overflow-hidden flex flex-col ${isPremium ? 'border-accent/40 ring-1 ring-accent/20' : 'hover:border-accent/30'}`}
+                className={`bg-white rounded-3xl p-6 md:p-8 transition-all duration-500 group relative overflow-hidden flex flex-col border shadow-sm hover:shadow-xl hover:-translate-y-1 ${
+                  isPremium ? "border-amber-400/50 ring-1 ring-amber-400/20" : "border-slate-200 hover:border-blue-900/20"
+                }`}
               >
                 {isPremium && (
-                  <div className="absolute top-0 right-0 bg-accent text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-tighter">
+                  <div className="absolute top-0 right-0 bg-blue-900 text-amber-300 text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-tighter">
                     Recommandé
                   </div>
                 )}
-                
+
                 <Link to={`/blog/${sId}`} className="relative z-10 flex-grow block">
                   {articleImageUrl ? (
-                    <div className="w-full h-40 rounded-2xl overflow-hidden mb-6 group-hover:scale-105 transition-transform duration-300 shadow-lg">
-                      <img 
-                        src={getMediaUrl(articleImageUrl)} 
-                        alt={service.title} 
-                        className="w-full h-full object-cover" 
+                    <div className="w-full h-40 rounded-2xl overflow-hidden mb-6 group-hover:scale-[1.02] transition-transform duration-300 shadow-md">
+                      <img
+                        src={getMediaUrl(articleImageUrl)}
+                        alt={service.title}
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   ) : (
-                    <div className={`w-14 h-14 rounded-2xl ${isPremium ? 'bg-accent/20' : 'bg-secondary'} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className={isPremium ? "text-accent" : "text-slate-400"} size={28} />
+                    <div className={`w-14 h-14 rounded-2xl ${isPremium ? "bg-amber-500/15" : "bg-blue-900/10"} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className={isPremium ? "text-amber-600" : "text-blue-800"} size={28} />
                     </div>
                   )}
-                  <h3 className="font-display font-bold text-xl text-foreground mb-3 group-hover:text-accent transition-colors flex items-center gap-2">
+                  <h3 className="font-display font-bold text-xl text-slate-900 mb-3 group-hover:text-blue-800 transition-colors flex items-center gap-2">
                     {service.title}
-                    <ChevronRight size={18} className="opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
+                    <ChevronRight size={18} className="opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0 text-amber-500" />
                   </h3>
-                  <p className="font-body text-sm text-muted-foreground leading-relaxed mb-6">{service.description}</p>
+                  <p className="font-body text-sm text-slate-600 leading-relaxed mb-6">{service.description}</p>
                 </Link>
 
-                <div className="relative z-10 mt-auto pt-6 border-t border-white/5">
-                  <button 
+                <div className="relative z-10 mt-auto pt-6 border-t border-slate-100">
+                  <button
                     onClick={() => openQuote(sId)}
-                    className={`w-full py-4 rounded-xl font-display font-bold text-sm transition-all ${isPremium ? 'bg-accent text-white hover:bg-accent/90 shadow-[0_10px_20px_-5px_rgba(0,255,255,0.3)]' : 'bg-secondary text-foreground hover:bg-secondary/80'}`}
+                    className={`w-full py-3.5 rounded-2xl font-body font-bold text-sm transition-all ${
+                      isPremium
+                        ? "bg-blue-900 text-white hover:bg-blue-800 shadow-md"
+                        : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+                    }`}
                   >
                     {Number(service.price) > 0 ? "Demander l'expertise" : "Demander un devis"}
                   </button>

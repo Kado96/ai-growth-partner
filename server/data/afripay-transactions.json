@@ -1,0 +1,95 @@
+[
+  {
+    "id": "txn_1795802329860_585604",
+    "email": "koraagency256@gmail.com",
+    "amount": "5000",
+    "currency": "BIF",
+    "phone": null,
+    "customer_name": null,
+    "comment": "Premium Standard — koraagency256@gmail.com",
+    "mode": "subscription",
+    "items": [],
+    "metadata": {
+      "offerId": "hireme_standard",
+      "offerCode": "PREMIUM_STANDARD",
+      "offerType": "subscription",
+      "planCode": "PREMIUM_STANDARD",
+      "subscriptionId": "sub_1795802329850_8964"
+    },
+    "status": "attempted",
+    "provider": "afripay",
+    "date": "2026-11-27T17:58:49.860Z",
+    "created_at": "2026-11-27T17:58:49.861Z",
+    "updated_at": "2026-11-27T17:58:49.861Z"
+  },
+  {
+    "id": "txn_1795801043578_748100",
+    "email": "koraagency256@gmail.com",
+    "amount": "5000",
+    "currency": "BIF",
+    "phone": null,
+    "customer_name": null,
+    "comment": "Premium Standard — koraagency256@gmail.com",
+    "mode": "subscription",
+    "items": [],
+    "metadata": {
+      "offerId": "hireme_standard",
+      "offerCode": "PREMIUM_STANDARD",
+      "offerType": "subscription",
+      "planCode": "PREMIUM_STANDARD",
+      "subscriptionId": "sub_1795801043561_967316"
+    },
+    "status": "attempted",
+    "provider": "afripay",
+    "date": "2026-11-27T17:37:23.579Z",
+    "created_at": "2026-11-27T17:37:23.579Z",
+    "updated_at": "2026-11-27T17:37:23.579Z"
+  },
+  {
+    "id": "txn_1795801040940_940225",
+    "email": "koraagency256@gmail.com",
+    "amount": "5000",
+    "currency": "BIF",
+    "phone": null,
+    "customer_name": null,
+    "comment": "Premium Standard — koraagency256@gmail.com",
+    "mode": "subscription",
+    "items": [],
+    "metadata": {
+      "offerId": "hireme_standard",
+      "offerCode": "PREMIUM_STANDARD",
+      "offerType": "subscription",
+      "planCode": "PREMIUM_STANDARD",
+      "subscriptionId": "sub_1795801040851_967145"
+    },
+    "status": "attempted",
+    "provider": "afripay",
+    "date": "2026-11-27T17:37:20.940Z",
+    "created_at": "2026-11-27T17:37:20.941Z",
+    "updated_at": "2026-11-27T17:37:20.941Z"
+  },
+  {
+    "id": "txn_1795703628011_545746",
+    "email": "test@kora.bi",
+    "amount": "5000",
+    "currency": "BIF",
+    "phone": null,
+    "customer_name": null,
+    "comment": "Premium Standard — test@kora.bi",
+    "mode": "subscription",
+    "items": [],
+    "metadata": {
+      "offerId": "hireme_standard",
+      "offerCode": "PREMIUM_STANDARD",
+      "offerType": "subscription",
+      "planCode": "PREMIUM_STANDARD",
+      "subscriptionId": "sub_1795703627954_324269"
+    },
+    "status": "failed",
+    "provider": "afripay",
+    "date": "2026-11-26T14:33:48.011Z",
+    "created_at": "2026-11-26T14:33:48.011Z",
+    "updated_at": "2026-11-26T14:33:48.018Z",
+    "error": "AFRIPAY_APP_ID / AFRIPAY_APP_SECRET manquants"
+  }
+]

@@ -3,106 +3,98 @@
     "name": "Kora Agency",
     "motto": "Technologie utile, accessible et locale",
     "description": "Agence de communication, technologie et solutions digitales : web, mobile, IA, collecte de données et suivi-évaluation pour entreprises, ONG, institutions et particuliers.",
-    "logoPath": "/logo.PNG",
+    "logoPath": "/media/9a057c10-18b8-4f3c-b0e5-16a30928e486.png",
     "email": "koraagency105@gmail.com",
     "phone": "+257 79 92 88 64",
     "address": "Bujumbura, Burundi"
   },
   "services": {
-    "title": "Nos Services",
-    "subtitle": "Kora Agency",
-    "description": "Communication digitale, développement web et Android, marketplace, IA en kirundi, collecte de données et suivi-évaluation, solutions de gestion.",
+    "title": "Nos Expertises & Solutions Technologiques",
+    "subtitle": "Propulsez votre entreprise avec des solutions concrètes",
     "items": [
       {
-        "id": "communication-digitale",
-        "title": "Communication digitale & réseaux sociaux",
-        "description": "Gestion des réseaux, création de contenus, community management, stratégie digitale et promotion de produits ou services. Au-delà du CM classique : intégration de la communication dans des solutions technologiques complètes.",
-        "icon": "Share2",
-        "category": "Communication",
-        "imagePath": "/media/8d32bb64-76a4-47ad-bb3d-1fa58c28b218.png",
-        "price": 0,
-        "questions": [
-          "Quels réseaux sociaux voulez-vous renforcer ?",
-          "Quel est votre objectif principal (notoriété, leads, ventes) ?"
-        ]
-      },
-      {
         "id": "developpement-web",
-        "title": "Développement web",
-        "description": "Sites vitrines, sites professionnels, plateformes web, systèmes de gestion, applications web, API et solutions digitales sur mesure.",
-        "icon": "Globe",
-        "category": "Développement",
-        "imagePath": "/media/agency-pack.jpg",
-        "price": 0,
-        "questions": [
-          "Quel type de site ou plateforme souhaitez-vous ?",
-          "Avez-vous déjà un nom de domaine ou une identité visuelle ?"
-        ]
+        "title": "Développement Web & Plateformes SaaS (ex. UMURERWA)",
+        "description": "Conception de sites vitrines sur mesure, plateformes e-commerce et applications web d'entreprise performantes, réactives et sécurisées.",
+        "category": "Ingénierie Web",
+        "imagePath": "/media/projet-umurerwa.png",
+        "tags": [
+          "React",
+          "Node.js",
+          "PostgreSQL",
+          "API REST"
+        ],
+        "questions": []
       },
       {
         "id": "apps-android",
-        "title": "Développement d'applications Android",
-        "description": "Conception, design, développement, intégration, tests, amélioration et audit d'applications Android pour digitaliser vos services.",
-        "icon": "Smartphone",
-        "category": "Développement",
-        "imagePath": "/media/whatsapp-bot.jpg",
-        "price": 0,
-        "questions": [
-          "Quel problème métier l'application doit-elle résoudre ?",
-          "Disposez-vous déjà de maquettes ou d'un cahier des charges ?"
-        ]
+        "title": "Développement d'Applications Android (ex. Agashop)",
+        "description": "Applications mobiles Android performantes (Capacitor/Native), optimisées pour les réseaux locaux, mode hors-ligne et notifications instantanées.",
+        "category": "Mobile",
+        "imagePath": "/media/agashop-mobile.png",
+        "tags": [
+          "Android",
+          "Capacitor",
+          "Offline-First",
+          "Push Mobile"
+        ],
+        "questions": []
       },
       {
         "id": "marketplace",
-        "title": "Marketplace",
-        "description": "Plateforme vendeurs / acheteurs : annonces, recherche, chat, questions produits, récupération, livraison et suivi des commandes. Chatbot intégré pour guider les utilisateurs (ex. publier une annonce).",
-        "icon": "Store",
-        "category": "Produits",
-        "imagePath": "/media/ai-assistant.jpg",
-        "price": 0,
-        "questions": [
-          "Ciblez-vous un secteur ou une zone géographique précise ?",
-          "Souhaitez-vous une marketplace clé en main ou une adaptation sur mesure ?"
-        ]
-      },
-      {
-        "id": "ia-kirundi",
-        "title": "Intelligence artificielle & IA en kirundi",
-        "description": "Technologie pour comprendre et générer du kirundi, faciliter les interactions locales, et API IA (clés / tokens) pour banques, administrations, apps et organisations.",
-        "icon": "Brain",
-        "category": "IA",
-        "imagePath": "/media/tiktok-viral.jpg",
-        "price": 0,
-        "questions": [
-          "Souhaitez-vous une intégration API ou un prototype métier ?",
-          "Quels cas d'usage (chatbot, traduction, assistance client) ?"
-        ]
-      },
-      {
-        "id": "collecte-enquetes-se",
-        "title": "Collecte de données, enquêtes & suivi-évaluation",
-        "description": "Conception de formulaires et questionnaires, collecte terrain ou en ligne, nettoyage et analyse, rapports détaillés, suivi d'indicateurs et évaluation de projets pour ONG, programmes et organisations.",
-        "icon": "BarChart3",
-        "category": "Data",
-        "imagePath": "/media/content-plan.jpg",
-        "price": 0,
-        "questions": [
-          "S'agit-il d'une enquête, d'un suivi-évaluation, ou des deux ?",
-          "Quels indicateurs et quelle zone géographique ?"
-        ]
+        "title": "E-commerce & Intégration AfriPay (ex. KUKASOKO)",
+        "description": "Boutiques en ligne et marketplaces clés en main connectées aux paiements locaux burundais (LumiCash, EcoCash, AfriPay, Bancobu).",
+        "category": "Fintech & E-commerce",
+        "imagePath": "/media/kukasoko-banner.png",
+        "tags": [
+          "AfriPay",
+          "LumiCash",
+          "EcoCash",
+          "Marketplace"
+        ],
+        "questions": []
       },
       {
         "id": "quicksales",
-        "title": "Solutions de gestion — QuickSales",
-        "description": "Application de gestion et de contrôle des boutiques et magasins (adaptables à d'autres secteurs, dont les pharmacies), développée avec un partenaire pour digitaliser le commerce.",
-        "icon": "Package",
-        "category": "Produits",
-        "imagePath": "/media/tech-support.jpg",
-        "price": 0,
-        "questions": [
-          "Combien de points de vente à piloter ?",
-          "Quelles fonctions prioritaires (stock, ventes, contrôle) ?"
-        ]
+        "title": "Solutions de Gestion — QuickSales & ERP Scolaire",
+        "description": "Logiciels de caisse, facturation, gestion des stocks, gestion scolaire et tableaux de bord financiers adaptés aux réalités de nos commerces.",
+        "category": "Solutions Métier",
+        "imagePath": "/media/umurerwa-dashboard.png",
+        "tags": [
+          "Gestion de Caisse",
+          "Inventaire",
+          "ERP Scolaire",
+          "Rapports"
+        ],
+        "questions": []
+      },
+      {
+        "id": "collecte-enquetes-se",
+        "title": "Collecte de Données, Enquêtes & n8n (ex. FoodPrice)",
+        "description": "Scraping automatisé, pipelines de traitement de données (n8n, Python), formulaires mobiles d'enquêtes terrain et synchronisation Google Sheets en temps réel.",
+        "category": "Data & Automatisation",
+        "imagePath": "/media/umurerwa-notes.jpg",
+        "tags": [
+          "n8n",
+          "Google Sheets",
+          "Web Scraping",
+          "Suivi-Évaluation"
+        ],
+        "questions": []
+      },
+      {
+        "id": "ia-kirundi",
+        "title": "Intelligence Artificielle & Automatisation WhatsApp",
+        "description": "Agents intelligents sur WhatsApp pour le service client, chatbots en Kirundi/Français et automatisation des réponses 24h/24.",
+        "category": "IA & Automatisation",
+        "imagePath": "/media/communication-digitale.png",
+        "tags": [
+          "Chatbot WhatsApp",
+          "Kirundi IA",
+          "Support 24/7",
+          "Workflows"
+        ],
+        "questions": []
       }
     ]
   },
@@ -137,38 +129,70 @@
     "PRODUITS : Marketplace vendeurs/acheteurs pour boutiques."
   ],
   "projects": {
-    "title": "Nos Projets en Action",
-    "subtitle": "Démonstrations Pro",
+    "title": "Nos Réalisations Concrètes",
+    "subtitle": "Études de Cas & Déploiements au Burundi",
     "items": [
       {
-        "id": "1",
-        "title": "Assistant IA — Gestion des Réservations",
-        "client": "Chaîne de restaurants semi-gastronomiques",
-        "description": "Agent IA multicanal (WhatsApp + site web) pour réservations, commandes à emporter, FAQ.",
-        "impact": "+40% de réservations automatisées, -60% d'appels entrants",
-        "youtubeId": ""
+        "id": "umurerwa",
+        "title": "UMURERWA — ERP Scolaire Intégré",
+        "client": "Établissements d'Enseignement Primaire & Secondaire",
+        "description": "Plateforme intégrale de gestion scolaire : saisie et calcul automatique des bulletins, contrôle des présences par QR code, emploi du temps dynamique et portail parents en temps réel.",
+        "impact": "100% zéro erreur de calcul de moyenne, 3h économisées par prof/semaine, communication directe avec les parents",
+        "imagePath": "/media/projet-umurerwa.png",
+        "tags": [
+          "ERP Scolaire",
+          "SaaS",
+          "Portail Parents",
+          "Bulletins"
+        ]
       },
       {
-        "id": "2",
-        "title": "Scoring de Leads IA",
-        "client": "Agence de génération de leads B2B",
-        "description": "Modèle IA de qualification automatique des prospects.",
-        "impact": "+70% de taux de conversion, meilleure priorisation",
-        "youtubeId": ""
+        "id": "kukasoko",
+        "title": "KUKASOKO — Marketplace & Passerelle AfriPay",
+        "client": "Commerce local & Vendeurs multi-boutiques",
+        "description": "Marketplace burundaise e-commerce avec paiement mobile instantané (LumiCash, EcoCash, Bancobu) via la passerelle AfriPay, gestion de panier fluide et suivi de commandes.",
+        "impact": "Paiements mobiles 100% automatisés, zéro fraude sur les reçus, encaissement direct en FBu",
+        "imagePath": "/media/kukasoko-banner.png",
+        "tags": [
+          "E-Commerce",
+          "AfriPay",
+          "LumiCash",
+          "EcoCash"
+        ]
       },
       {
-        "id": "3",
-        "title": "Agent Conversationnel WhatsApp",
-        "client": "Sites web & e-commerce",
-        "description": "Agent conversationnel autonome pour gérer 80% des requêtes utilisateurs ou prospects.",
-        "impact": "Temps de réponse 3x plus rapide, -50% charge support",
-        "youtubeId": ""
+        "id": "quicksales",
+        "title": "QuickSales POS — Caisse & Gestion de Stock",
+        "client": "Boutiques, Supérettes & Pharmacies de Bujumbura",
+        "description": "Logiciel de caisse tactile et gestion d'inventaire en temps réel, alertes de péremption, rapports financiers quotidiens et synchronisation multi-terminaux Android et PC.",
+        "impact": "Bilan de clôture de caisse en 30 secondes, réduction des pertes de stock de 85%",
+        "imagePath": "/media/umurerwa-dashboard.png",
+        "tags": [
+          "POS",
+          "Stock",
+          "Caisse Android",
+          "Offline-First"
+        ]
+      },
+      {
+        "id": "burundi-data",
+        "title": "BurundiFoodPrice — Moteur de Données & Alertes n8n",
+        "client": "Analystes de marché & Acteurs agro-alimentaires",
+        "description": "Système automatisé de scraping de prix de denrées sur les marchés locaux, pipeline n8n de structuration et synchronisation instantanée vers Google Sheets et bases SQL.",
+        "impact": "Veille quotidienne automatisée sans saisie manuelle, reporting instantané",
+        "imagePath": "/media/umurerwa-notes.jpg",
+        "tags": [
+          "Scraping",
+          "n8n",
+          "Google Sheets Sync",
+          "Data Intelligence"
+        ]
       }
     ]
   },
   "hero": {
     "badge": "Communication · Tech · Data · IA",
-    "title": "KORA AGENCY Des idées qui deviennent des solutions.",
+    "title": "KORA AGENCY Des idées qui deviennent des solutions",
     "description": "Nous créons des solutions technologiques utiles et accessibles pour entreprises, ONG, institutions, banques, commerces et particuliers : de l'idée au déploiement, jusqu'au suivi et à l'évaluation.",
     "stats": [
       {
@@ -183,7 +207,8 @@
         "value": "Local",
         "label": "Focus Burundi & kirundi"
       }
-    ]
+    ],
+    "imagePath": "/media/ads-poster.jpg"
   },
   "clients": [
     "Entreprises",

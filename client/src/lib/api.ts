@@ -29,8 +29,8 @@ export const getMediaUrl = (path: string): string => {
 export const extractBlogImage = (content?: string): string | null => {
   if (!content) return null;
 
-  // 1. Format custom alignment admin: ![IMAGE-LEFT:path], ![IMAGE-CENTER:path], ![IMAGE-RIGHT:path]
-  const customMatch = content.match(/!\[IMAGE-[A-Z]+:(.*?)\]/i);
+  // 1. Format custom alignment admin: ![IMAGE:path], ![IMAGE-LEFT:path], ![IMAGE-CENTER:path], ![IMAGE-RIGHT:path]
+  const customMatch = content.match(/!\[IMAGE(?:-[A-Z]+)?:\s*(.*?)\]/i);
   if (customMatch && customMatch[1]) {
     return customMatch[1].trim();
   }

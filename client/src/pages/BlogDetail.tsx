@@ -72,11 +72,11 @@ const BlogDetail = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center">
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
                 <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                    className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full"
+                    className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full"
                 />
             </div>
         );
@@ -84,8 +84,8 @@ const BlogDetail = () => {
 
     if (!blog) {
         return (
-            <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4">
-                <h1 className="text-3xl font-display font-bold text-white mb-4">Article introuvable</h1>
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+                <h1 className="text-3xl font-display font-bold text-slate-900 mb-4">Article introuvable</h1>
                 <Link to="/blog">
                     <Button variant="hero">Découvrir les autres articles</Button>
                 </Link>
@@ -94,41 +94,41 @@ const BlogDetail = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 text-foreground">
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
             <Header />
 
-            <div className="pt-24 pb-12">
+            <div className="pt-28 pb-16 flex-grow">
                 <div className="container-narrow">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-8"
                     >
-                        <Link to="/" className="inline-flex items-center gap-2 text-accent hover:underline mb-8">
-                            <ArrowLeft size={16} /> Retour aux services
+                        <Link to="/blog" className="inline-flex items-center gap-2 text-primary font-semibold hover:underline mb-8">
+                            <ArrowLeft size={16} /> Retour aux articles & expertises
                         </Link>
 
                         <div className="flex flex-wrap items-center gap-4 mb-6">
-                            <span className="px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-semibold uppercase tracking-wider">
+                            <span className="px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
                                 {service?.category || "Service"}
                             </span>
-                            <span className="flex items-center gap-2 text-muted-foreground text-sm">
-                                <Clock size={14} /> {blog.readingTime} min de lecture
+                            <span className="flex items-center gap-2 text-slate-500 text-sm font-medium">
+                                <Clock size={14} className="text-primary" /> {blog.readingTime || 5} min de lecture
                             </span>
                         </div>
 
-                        <h1 className="font-display font-extrabold text-4xl md:text-5xl lg:text-6xl text-white mb-8 leading-tight">
+                        <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-slate-900 mb-6 leading-tight">
                             {blog.title}
                         </h1>
 
-                        <div className="flex items-center gap-4 text-muted-foreground border-b border-white/10 pb-12">
-                            <div className="flex items-center gap-2">
-                                <User size={16} />
+                        <div className="flex items-center gap-4 text-slate-500 border-b border-slate-200 pb-8 text-sm">
+                            <div className="flex items-center gap-2 font-medium">
+                                <User size={16} className="text-primary" />
                                 <span>{blog.author || "Kora Agency"}</span>
                             </div>
-                            <div className="w-1 h-1 rounded-full bg-border" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-slate-300" />
                             <div className="flex items-center gap-2">
-                                <Calendar size={16} />
+                                <Calendar size={16} className="text-primary" />
                                 <span>{new Date(blog.createdAt).toLocaleDateString()}</span>
                             </div>
                         </div>
@@ -141,7 +141,7 @@ const BlogDetail = () => {
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     transition={{ delay: 0.2 }}
-                                    className="mb-12 rounded-3xl overflow-hidden shadow-2xl"
+                                    className="mb-12 rounded-3xl overflow-hidden shadow-lg border border-slate-200"
                                 >
                                     <img
                                         src={getMediaUrl(blog.image)}
@@ -151,31 +151,27 @@ const BlogDetail = () => {
                                 </motion.div>
                             )}
 
-                            <div className="prose prose-invert prose-lg max-w-none text-slate-300 font-body leading-relaxed">
+                            <div className="prose prose-slate prose-lg max-w-none text-slate-800 font-body leading-relaxed">
                                 <ReactMarkdown
                                     components={{
-                                        h2: ({ node, ...props }) => <h2 className="font-display font-bold text-3xl text-white mt-12 mb-6" {...props} />,
-                                        h3: ({ node, ...props }) => <h3 className="font-display font-bold text-2xl text-white mt-8 mb-4" {...props} />,
-                                        p: ({ node, ...props }) => <p className="mb-6" {...props} />,
-                                        ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-6 space-y-2" {...props} />,
+                                        h2: ({ node, ...props }) => <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-12 mb-6 border-b border-slate-200 pb-3" {...props} />,
+                                        h3: ({ node, ...props }) => <h3 className="font-display font-bold text-xl sm:text-2xl text-slate-900 mt-8 mb-4" {...props} />,
+                                        p: ({ node, ...props }) => <p className="mb-6 text-slate-700 leading-relaxed" {...props} />,
+                                        ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-700" {...props} />,
                                         li: ({ node, ...props }) => <li {...props} />,
-                                        strong: ({ node, ...props }) => <strong className="text-white font-bold" {...props} />,
+                                        strong: ({ node, ...props }) => <strong className="text-slate-900 font-bold" {...props} />,
                                         img: ({ node, alt, src, ...props }) => {
-                                            // Gestion des images spéciales avec alignement
                                             let finalSrc = src;
-                                            // Style par défaut (centre)
-                                            let alignClass = "block my-10 mx-auto rounded-3xl overflow-hidden shadow-2xl border border-white/5";
+                                            let alignClass = "block my-10 mx-auto rounded-3xl overflow-hidden shadow-lg border border-slate-200";
                                             let imgClass = "w-full h-auto object-cover hover:scale-105 transition-transform duration-700";
 
                                             if (src && alt?.startsWith('IMAGE')) {
                                                 finalSrc = getMediaUrl(src);
 
                                                 if (alt === 'IMAGE-LEFT') {
-                                                    // Image alignée à gauche sur PC, en bloc sur mobile
-                                                    alignClass = "block md:float-left w-full md:w-5/12 mx-auto md:ml-0 md:mr-8 mb-6 md:mt-2 rounded-2xl overflow-hidden shadow-xl border border-white/5 clear-both";
+                                                    alignClass = "block md:float-left w-full md:w-5/12 mx-auto md:ml-0 md:mr-8 mb-6 md:mt-2 rounded-2xl overflow-hidden shadow-md border border-slate-200 clear-both";
                                                 } else if (alt === 'IMAGE-RIGHT') {
-                                                    // Image alignée à droite sur PC, en bloc sur mobile
-                                                    alignClass = "block md:float-right w-full md:w-5/12 mx-auto md:mr-0 md:ml-8 mb-6 md:mt-2 rounded-2xl overflow-hidden shadow-xl border border-white/5 clear-both";
+                                                    alignClass = "block md:float-right w-full md:w-5/12 mx-auto md:mr-0 md:ml-8 mb-6 md:mt-2 rounded-2xl overflow-hidden shadow-md border border-slate-200 clear-both";
                                                 }
                                             }
 
@@ -191,7 +187,7 @@ const BlogDetail = () => {
                                             );
                                         },
                                         blockquote: ({ node, ...props }) => (
-                                            <blockquote className="border-l-4 border-accent bg-accent/5 p-8 my-10 rounded-r-3xl italic text-xl text-white font-serif" {...props} />
+                                            <blockquote className="border-l-4 border-primary bg-primary/5 p-8 my-10 rounded-r-3xl italic text-lg sm:text-xl text-slate-900 font-serif" {...props} />
                                         )
                                     }}
                                 >
@@ -202,10 +198,10 @@ const BlogDetail = () => {
                                 </ReactMarkdown>
                             </div>
 
-                            <div className="mt-16 pt-12 border-t border-white/10">
-                                <div className="p-8 rounded-3xl glass-card border-accent/20 bg-accent/5">
-                                    <h3 className="font-display font-bold text-2xl text-white mb-4">Prêt à propulser votre croissance ?</h3>
-                                    <p className="text-muted-foreground mb-6">Contactez-nous pour une stratégie sur mesure adaptée à vos besoins spécifiques.</p>
+                            <div className="mt-16 pt-12 border-t border-slate-200">
+                                <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-md">
+                                    <h3 className="font-display font-bold text-2xl text-slate-900 mb-3">Prêt à propulser votre croissance ?</h3>
+                                    <p className="text-slate-600 mb-6 text-sm sm:text-base">Contactez nos experts Kora Agency pour concevoir une stratégie digitale sur mesure adaptée à vos besoins spécifiques.</p>
                                     <Button variant="hero" onClick={() => openQuote(serviceId)}>
                                         Demander un audit gratuit
                                     </Button>
@@ -213,10 +209,10 @@ const BlogDetail = () => {
                             </div>
                         </div>
 
-                        <aside className="space-y-12">
-                            <div className="glass-card p-8 rounded-3xl border-white/5">
-                                <h3 className="font-display font-bold text-white mb-6 flex items-center gap-2">
-                                    <Share2 size={18} className="text-accent" /> Partager l'article
+                        <aside className="space-y-8">
+                            <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                                <h3 className="font-display font-bold text-slate-900 mb-5 flex items-center gap-2">
+                                    <Share2 size={18} className="text-primary" /> Partager l'article
                                 </h3>
                                 <div className="flex flex-col gap-4">
                                     <div className="flex gap-3">
@@ -227,7 +223,7 @@ const BlogDetail = () => {
                                         </a>
                                         {/* X / Twitter */}
                                         <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`} target="_blank" rel="noopener noreferrer"
-                                            className="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 border border-white/10 transition-all group tracking-widest text-white">
+                                            className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all group tracking-widest text-slate-800">
                                             <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 group-hover:scale-110 transition-transform"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                                         </a>
                                         {/* LinkedIn */}
@@ -238,33 +234,33 @@ const BlogDetail = () => {
                                     </div>
                                     <button
                                         onClick={handleNativeShare}
-                                        className="mt-2 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-500/30 text-emerald-400 font-bold py-3 px-4 rounded-xl transition-all hover:scale-[1.02]"
+                                        className="mt-2 w-full flex items-center justify-center gap-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold py-3 px-4 rounded-xl transition-all"
                                     >
-                                        <Share2 size={18} />
+                                        <Share2 size={18} className="text-emerald-700" />
                                         <span>Statuts / Réseaux Mobiles</span>
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="glass-card p-8 rounded-3xl border-white/5">
-                                <h3 className="font-display font-bold text-white mb-6 flex items-center gap-2">
-                                    <Tag size={18} className="text-accent" /> Tags stratégiques
+                            <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                                <h3 className="font-display font-bold text-slate-900 mb-5 flex items-center gap-2">
+                                    <Tag size={18} className="text-primary" /> Tags stratégiques
                                 </h3>
                                 <div className="flex flex-wrap gap-2">
                                     {normalizeTags(blog.tags).map((tag: string) => (
-                                        <span key={tag} className="px-3 py-1 rounded-lg bg-white/5 text-slate-400 text-xs hover:text-accent transition-colors">
+                                        <span key={tag} className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200 hover:text-primary transition-colors">
                                             #{tag}
                                         </span>
                                     ))}
                                 </div>
                             </div>
 
-                            <div className="glass-card p-8 rounded-3xl border-accent/10 bg-accent/5">
-                                <h4 className="font-display font-bold text-white mb-4">Solution complémentaire</h4>
+                            <div className="bg-white p-7 rounded-3xl border border-primary/20 shadow-sm bg-gradient-to-b from-white to-primary/[0.03]">
+                                <h4 className="font-display font-bold text-slate-900 mb-3">Solution complémentaire</h4>
                                 <div className="group block">
-                                    <p className="text-accent font-semibold mb-2">{suggestedService?.title}</p>
-                                    <p className="text-sm text-muted-foreground mb-4 line-clamp-3">{suggestedService?.description}</p>
-                                    <Link to={`/blog/${suggestedService?.id}`} onClick={() => window.scrollTo(0, 0)} className="inline-flex items-center gap-2 text-white text-sm font-bold group-hover:gap-3 transition-all">
+                                    <p className="text-primary font-bold mb-2">{suggestedService?.title}</p>
+                                    <p className="text-sm text-slate-600 mb-4 line-clamp-3 leading-relaxed">{suggestedService?.description}</p>
+                                    <Link to={`/blog/${suggestedService?.id}`} onClick={() => window.scrollTo(0, 0)} className="inline-flex items-center gap-2 text-primary text-sm font-bold group-hover:gap-3 transition-all">
                                         En découvrir plus <ChevronRight size={14} />
                                     </Link>
                                 </div>
