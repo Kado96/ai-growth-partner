@@ -12,6 +12,8 @@ const { collectAllAkezaJobs } = require('./akezaCollectService');
 const { cleanExpiredOffers } = require('./cleanExpiredOffersService');
 const { syncSingleOfferToGoogleSheets } = require('./googleSheetsSyncService');
 
+const EXCLUDED_OFFER_SOURCES = new Set(['UN/ONG Burundi', 'UNJobNet', 'Impactpool', 'UN Careers']);
+
 function makeDedupeHash(offer) {
   const raw = [
     (offer.title || '').trim().toLowerCase(),
@@ -537,7 +539,7 @@ async function runJobCollection() {
 
   // 2. Collecteur Impactpool / opportunités ONU & ONGs
   try {
-    const impactItems = await fetchImpactpoolJobs();
+    const impactItems = process.env.HIREME_INCLUDE_INTERNATIONAL === '1' ? await fetchImpactpoolJobs() : [];
     const r = await upsertOffers(impactItems, 'Impactpool');
     summary.sources.Impactpool = { fetched: impactItems.length, ...r };
     summary.totalCreated += r.created;
@@ -577,9 +579,9 @@ async function runJobCollection() {
 
   // 5. Collecteur Profond UNJobNet (Agences ONU & Internationales au Burundi)
   try {
-    const unjobnetRes = await collectAllUnjobnetJobs({
+    const unjobnetRes = process.env.HIREME_INCLUDE_INTERNATIONAL === '1' ? await collectAllUnjobnetJobs({
       maxOffers: 30,
-    });
+    }) : { savedCount: 0, updatedCount: 0, skipped: true };;
     summary.sources.UNJobNet = unjobnetRes;
     summary.totalCreated += (unjobnetRes.savedCount || 0);
     summary.totalSkipped += (unjobnetRes.updatedCount || 0);
