@@ -1,9 +1,18 @@
 const path = require('path');
 const fs = require('fs');
-const {
-  createMonetization,
-  mountMonetization,
-} = require('E:/Application/jarvis-starter-kit/deliverables/application/jarvis-universal-monetization/src');
+
+let createMonetization;
+let mountMonetization;
+try {
+  const localPkg = path.resolve(__dirname, '..', '..', '..', 'jarvis-universal-monetization', 'src');
+  ({ createMonetization, mountMonetization } = require(localPkg));
+} catch {
+  // Fallback production (Render) si le package externe n'est pas monté
+  createMonetization = () => ({
+    checkoutOffer: async () => ({ ok: false, error: 'Monétisation externe non configurée' }),
+  });
+  mountMonetization = () => {};
+}
 const { User } = require('../models/hiremeAssociations');
 const { activatePremium } = require('./hiremePlanService');
 
