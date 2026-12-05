@@ -30,6 +30,7 @@ const { matchUserToOffers, runMatchingForAllValidated } = require('../services/m
 const { runJobCollection } = require('../services/jobCollectService');
 const { tick: forceRefreshTick } = require('../services/jobRefreshScheduler');
 
+const PUBLIC_EXCLUDED_SOURCES = ['UN/ONG Burundi', 'UNJobNet', 'Impactpool', 'UN Careers'];
 const router = express.Router();
 const uploadCv = multer({
   storage: multer.memoryStorage(),
@@ -402,7 +403,7 @@ router.get('/collect/status', async (_req, res) => {
 router.get('/offers', async (req, res) => {
   try {
     const { q, category, location, contractType, domain, country, sort, page = 1, limit = 20 } = req.query;
-    const where = { isActive: true };
+    const where = { isActive: true, sourceName: { [Op.notIn]: PUBLIC_EXCLUDED_SOURCES } };
     if (country) {
       where.country = { [Op.like]: `%${country}%` };
     } else {
@@ -925,11 +926,16 @@ router.get('/admin/stats', async (req, res) => {
   try {
     const [candidates, offers, sources, matches, premium] = await Promise.all([
       User.count(),
-      JobOffer.count({ where: { isActive: true } }),
+      JobOffer.count({ where: { isActive: true, sourceName: { [Op.notIn]: PUBLIC_EXCLUDED_SOURCES }, country: 'Burundi' } }),
       JobSource.findAll({ order: [['name', 'ASC']] }),
       JobMatch.count(),
       User.count({ where: { planCode: 'PREMIUM' } }),
     ]);
+    const sourcesWithCounts = await Promise.all(sources.map(async (source) => ({
+      ...source.toJSON(),
+      offerCount: await JobOffer.count({ where: { sourceName: source.name } }),
+      activeOfferCount: await JobOffer.count({ where: { sourceName: source.name, isActive: true } }),
+    })));
     res.json({
       brand: 'Opportunités Burundi',
       refreshEveryMs: Number(process.env.HIREME_REFRESH_MS || 5 * 60 * 1000),
@@ -937,7 +943,7 @@ router.get('/admin/stats', async (req, res) => {
       premium,
       offers,
       matches,
-      sources,
+      sources: sourcesWithCounts,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -948,19 +954,53 @@ router.get('/admin/offers', async (req, res) => {
   if (!requireAdminToken(req, res)) return;
   try {
     const lim = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 30));
+    const includeInactive = req.query.includeInactive === '1';
+    const sourceName = String(req.query.sourceName || '').trim();
+    const where = includeInactive ? {} : { isActive: true };
+    if (sourceName) where.sourceName = sourceName;
     const offers = await JobOffer.findAll({
-      where: { isActive: true },
+      where,
       order: [['createdAt', 'DESC']],
       limit: lim,
       attributes: [
         'id', 'title', 'organization', 'location', 'contractType',
-        'sourceName', 'category', 'deadlineAt', 'createdAt',
+        'sourceName', 'category', 'deadlineAt', 'createdAt', 'isActive',
       ],
     });
     res.json({ offers });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+router.post('/admin/offers', async (req, res) => {
+  if (!requireAdminToken(req, res)) return;
+  try {
+    const { title, organization, description, location, contractType, category, qualifications, experienceRequired, deadlineAt, applyUrl, sourceName } = req.body || {};
+    if (!title || !String(title).trim()) return res.status(400).json({ error: 'Le titre de l offre est requis.' });
+    const offer = await JobOffer.create({ title: String(title).trim(), organization, description, location, contractType, category, qualifications, experienceRequired, deadlineAt: deadlineAt || null, applyUrl, sourceName: sourceName || 'Manuelle', country: 'Burundi', isActive: true, dedupeHash: 'manual-' + crypto.randomUUID() });
+    res.status(201).json({ offer });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.patch('/admin/offers/:id', async (req, res) => {
+  if (!requireAdminToken(req, res)) return;
+  try {
+    const offer = await JobOffer.findByPk(req.params.id);
+    if (!offer) return res.status(404).json({ error: 'Offre introuvable.' });
+    if (typeof req.body?.isActive === 'boolean') offer.isActive = req.body.isActive;
+    await offer.save();
+    res.json({ offer });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.delete('/admin/offers/:id', async (req, res) => {
+  if (!requireAdminToken(req, res)) return;
+  try {
+    const deletedCount = await JobOffer.destroy({ where: { id: req.params.id } });
+    if (!deletedCount) return res.status(404).json({ error: 'Offre introuvable.' });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 router.get('/admin/candidates', async (req, res) => {
