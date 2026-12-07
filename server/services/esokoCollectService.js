@@ -276,7 +276,7 @@ async function scrapeEsokoJobDetail(offerUrl, initialMeta = {}) {
  * @param {number} maxPages Nombre max de pages à inspecter (défaut: 5)
  * @param {number} maxOffers Nombre max d'offres à inspecter en détail
  */
-async function scrapeCategory(categoryConfig, maxPages = 5, maxOffers = 30) {
+async function scrapeCategory(categoryConfig, maxPages = 5, maxOffers = 30, globalSeenUrls = null) {
   const categorySlug = categoryConfig.slug;
   console.log(`\n======================================================`);
   console.log(`[ESOKO] Début collecte catégorie: "${categoryConfig.label}" (${categorySlug})`);
@@ -356,6 +356,8 @@ async function scrapeCategory(categoryConfig, maxPages = 5, maxOffers = 30) {
 
       // Traiter les offres nouvelles de cette page en séquence stricte avec jitter
       for (const meta of pageListMeta) {
+        if (globalSeenUrls && globalSeenUrls.has(meta.href)) continue;
+        if (globalSeenUrls) globalSeenUrls.add(meta.href);
         if (categoryOffers.length >= maxOffers) {
           console.log(`[ESOKO] Quota max d'offres (${maxOffers}) atteint pour cette catégorie.`);
           return categoryOffers;
@@ -506,6 +508,7 @@ async function collectAllEsokoJobs(options = {}) {
   const maxPages = options.maxPages || 5;
   const maxOffersPerCategory = options.maxOffersPerCategory || 30;
   const categoriesToRun = options.categories || ESOKO_CATEGORIES;
+  const globalSeenUrls = new Set();
 
   const summary = {
     source: 'ESOKO (Akazi)',
@@ -523,7 +526,7 @@ async function collectAllEsokoJobs(options = {}) {
 
   for (const cat of categoriesToRun) {
     try {
-      const items = await scrapeCategory(cat, maxPages, maxOffersPerCategory);
+      const items = await scrapeCategory(cat, maxPages, maxOffersPerCategory, globalSeenUrls);
       summary.categoriesScraped++;
 
       let catCreated = 0;

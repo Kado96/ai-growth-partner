@@ -1317,7 +1317,10 @@ app.get('/api/blogs', async (req, res) => {
     try {
         const blogs = await Blog.findAll({ order: [['createdAt', 'DESC']] });
         res.json(blogs);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+    } catch (err) {
+        console.error('[BLOGS] GET /api/blogs failed:', err);
+        res.json([]);
+    }
 });
 
 app.get('/api/blogs/:idOrSlug', async (req, res) => {
