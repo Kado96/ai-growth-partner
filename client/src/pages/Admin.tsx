@@ -259,11 +259,18 @@ const Admin = () => {
     } catch (e) { toast.error("Échec de la suppression."); }
   };
 
-  const fetchBlogs = async () => {
+  const fetchBlogs = async (attempt = 0) => {
     try {
-      const { data } = await axios.get('/api/blogs');
-      setBlogs(data);
-    } catch (e) { console.error("Erreur blogs", e); }
+      const { data } = await axios.get('/api/blogs', { timeout: 10000 });
+      setBlogs(Array.isArray(data) ? data : []);
+    } catch (error) {
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+        return fetchBlogs(attempt + 1);
+      }
+      console.warn('Blogs indisponibles temporairement :', error);
+      setBlogs([]);
+    }
   };
 
   const handleSaveBlog = async () => {
