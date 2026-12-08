@@ -8,10 +8,11 @@ import {
   Settings, Layout, MessageSquare, Save, LogOut,
   Trash2, Plus, Globe, Sparkles, AlertCircle,
   ChevronRight, Layers, CreditCard, Image as ImageIcon, UploadCloud,
-  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply,
+  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply, FileText,
   Briefcase
 } from 'lucide-react';
 import AdminOpportunites from '@/components/AdminOpportunites';
+import AdminTextes from '@/components/admin/AdminTextes';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription
 } from "@/components/ui/dialog";
@@ -547,6 +548,7 @@ const Admin = () => {
         <div className="flex md:hidden overflow-x-auto gap-2 pb-3 mb-4 scrollbar-hide">
           {[
             { id: 'messages', label: 'Messages', icon: Inbox },
+            { id: 'textes', label: 'Textes', icon: FileText },
             { id: 'branding', label: 'Branding', icon: Globe },
             { id: 'hero', label: 'Accueil', icon: Layout },
             { id: 'projects', label: 'Projets', icon: Play },
@@ -579,6 +581,7 @@ const Admin = () => {
         <aside className="w-72 flex-shrink-0 space-y-2 hidden md:block">
           {[
             { id: 'messages', label: 'Messages & Devis', icon: Inbox },
+            { id: 'textes', label: 'Tous les textes', icon: FileText },
             { id: 'branding', label: 'Branding & Identité', icon: Globe },
             { id: 'hero', label: 'Section Accueil (Hero)', icon: Layout },
             { id: 'projects', label: 'Projets en Action', icon: Play },
@@ -612,6 +615,10 @@ const Admin = () => {
         {/* Content Panel */}
         <main className="flex-grow p-1 rounded-3xl bg-gradient-to-br from-white/10 to-transparent min-w-0">
           <div className="bg-[#0b0f17] rounded-[22px] p-4 sm:p-8 min-h-[600px] border border-white/5">
+            {activeTab === 'textes' && (
+              <AdminTextes editedConfig={editedConfig} setEditedConfig={setEditedConfig} />
+            )}
+
             {activeTab === 'messages' && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="flex justify-between items-end">
