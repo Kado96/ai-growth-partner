@@ -14,10 +14,10 @@
     "items": [
       {
         "id": "developpement-web",
-        "title": "Développement Web & Plateformes SaaS (ex. UMURERWA)",
+        "title": "Développement Web & Plateformes SaaS (ex. ECOLE DEMO)",
         "description": "Conception de sites vitrines sur mesure, plateformes e-commerce et applications web d'entreprise performantes, réactives et sécurisées.",
         "category": "Ingénierie Web",
-        "imagePath": "/media/projet-umurerwa.png",
+        "imagePath": "/media/39469e18-36fd-49eb-86d1-c05fba126ed1.PNG",
         "tags": [
           "React",
           "Node.js",
