@@ -8,10 +8,12 @@ import {
   Settings, Layout, MessageSquare, Save, LogOut,
   Trash2, Plus, Globe, Sparkles, AlertCircle,
   ChevronRight, Layers, CreditCard, Image as ImageIcon, UploadCloud,
-  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply,
+  Share2, Activity, Zap, Brain, BookOpen, Lightbulb, Rocket, Play, Inbox, Mail, Check, Reply, FileText,
   Briefcase
 } from 'lucide-react';
 import AdminOpportunites from '@/components/AdminOpportunites';
+import AdminTextes from '@/components/admin/AdminTextes';
+import ChatBot from '@/components/ChatBot';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription
 } from "@/components/ui/dialog";
@@ -19,8 +21,11 @@ import ReactMarkdown from 'react-markdown';
 import axios from 'axios';
 import { API_URL, loginAdmin, updateConfig, getMediaUrl } from '@/lib/api';
 
-const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => void, medias: any[] }) => (
-  <Dialog>
+const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => void, medias: any[] }) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+  <Dialog open={isOpen} onOpenChange={setIsOpen}>
     <DialogTrigger asChild>
       <Button variant="link" size="sm" className="text-accent hover:text-accent/80 h-auto p-0 font-bold uppercase text-[9px] tracking-widest">
         <ImageIcon size={12} className="mr-1" /> Parcourir la bibliothèque
@@ -42,6 +47,7 @@ const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => v
               key={media.id}
               onClick={() => {
                 onSelect(media.path);
+              setIsOpen(false);
                 toast.success("Image sélectionnée");
               }}
               className="relative group rounded-xl overflow-hidden border border-white/5 bg-white/5 aspect-square cursor-pointer hover:border-accent transition-all"
@@ -60,7 +66,8 @@ const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => v
       </div>
     </DialogContent>
   </Dialog>
-);
+  );
+};
 
 const Admin = () => {
   const { config, refresh } = useConfig();
@@ -259,11 +266,18 @@ const Admin = () => {
     } catch (e) { toast.error("Échec de la suppression."); }
   };
 
-  const fetchBlogs = async () => {
+  const fetchBlogs = async (attempt = 0) => {
     try {
-      const { data } = await axios.get('/api/blogs');
-      setBlogs(data);
-    } catch (e) { console.error("Erreur blogs", e); }
+      const { data } = await axios.get('/api/blogs', { timeout: 10000 });
+      setBlogs(Array.isArray(data) ? data : []);
+    } catch (error) {
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+        return fetchBlogs(attempt + 1);
+      }
+      console.warn('Blogs indisponibles temporairement :', error);
+      setBlogs([]);
+    }
   };
 
   const handleSaveBlog = async () => {
@@ -514,6 +528,7 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-[#05070a] text-slate-200">
+      <ChatBot adminMode token={token} />
       {/* Top Header */}
       <header className="border-b border-white/5 bg-slate-950/50 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2">
@@ -540,6 +555,7 @@ const Admin = () => {
         <div className="flex md:hidden overflow-x-auto gap-2 pb-3 mb-4 scrollbar-hide">
           {[
             { id: 'messages', label: 'Messages', icon: Inbox },
+            { id: 'textes', label: 'Textes', icon: FileText },
             { id: 'branding', label: 'Branding', icon: Globe },
             { id: 'hero', label: 'Accueil', icon: Layout },
             { id: 'projects', label: 'Projets', icon: Play },
@@ -572,6 +588,7 @@ const Admin = () => {
         <aside className="w-72 flex-shrink-0 space-y-2 hidden md:block">
           {[
             { id: 'messages', label: 'Messages & Devis', icon: Inbox },
+            { id: 'textes', label: 'Tous les textes', icon: FileText },
             { id: 'branding', label: 'Branding & Identité', icon: Globe },
             { id: 'hero', label: 'Section Accueil (Hero)', icon: Layout },
             { id: 'projects', label: 'Projets en Action', icon: Play },
@@ -605,6 +622,10 @@ const Admin = () => {
         {/* Content Panel */}
         <main className="flex-grow p-1 rounded-3xl bg-gradient-to-br from-white/10 to-transparent min-w-0">
           <div className="bg-[#0b0f17] rounded-[22px] p-4 sm:p-8 min-h-[600px] border border-white/5">
+            {activeTab === 'textes' && (
+              <AdminTextes editedConfig={editedConfig} setEditedConfig={setEditedConfig} />
+            )}
+
             {activeTab === 'messages' && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="flex justify-between items-end">

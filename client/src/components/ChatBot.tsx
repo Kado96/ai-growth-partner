@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuote } from "@/hooks/use-quote";
-import { submitChatSummary, chatWithAlexa, getMediaUrl } from "@/lib/api";
+import { submitChatSummary, chatWithAlexa, getMediaUrl, API_URL } from "@/lib/api";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 
@@ -27,11 +27,13 @@ type ChatMessage = {
   suggestions?: string[];
 };
 
-const ChatBot = () => {
+const ChatBot = ({ adminMode = false, token = '' }: { adminMode?: boolean; token?: string }) => {
   const { openQuote } = useQuote();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 1, from: "assistant", text: WELCOME_TEXT, suggestions: SUGGESTIONS },
+    { id: 1, from: "assistant", text: adminMode
+      ? "Bonjour, je suis **Alexa · Jarvis WA**. Demandez-moi en langage naturel de rechercher des prospects, des hôtels ou des entreprises avec leurs coordonnées."
+      : WELCOME_TEXT, suggestions: adminMode ? [] : SUGGESTIONS },
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -64,10 +66,20 @@ const ChatBot = () => {
       setMessages((prev) => [...prev, userEntry, loadingEntry]);
 
       try {
-        const data = await chatWithAlexa(userMsg, [
-          ...historyForApi,
-          { from: "user", text: userMsg },
-        ]);
+        const data = adminMode
+          ? await fetch(`${API_URL}/api/admin/jarvis`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ message: userMsg }),
+            }).then(async (response) => {
+              const body = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(body.error || 'Jarvis est indisponible.');
+              return { response: body.response || 'Aucune réponse reçue.', suggestions: [] };
+            })
+          : await chatWithAlexa(userMsg, [
+              ...historyForApi,
+              { from: "user", text: userMsg },
+            ]);
         setMessages((prev) =>
           prev.map((m) =>
             m.id === loadingId
@@ -96,7 +108,7 @@ const ChatBot = () => {
         setIsTyping(false);
       }
     },
-    [inputValue, isTyping, messages]
+    [adminMode, token, inputValue, isTyping, messages]
   );
 
   const handleClose = () => {
@@ -149,10 +161,10 @@ const ChatBot = () => {
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-bold text-sm leading-tight">Alexa · Concierge</p>
+                  <p className="font-bold text-sm leading-tight">{adminMode ? 'Alexa · Jarvis WA' : 'Alexa · Concierge'}</p>
                   <p className="text-[11px] opacity-90 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block animate-pulse" />
-                    À votre disposition · Kora Agency
+                    {adminMode ? 'Mode administrateur · n8n + OpenRouter' : 'À votre disposition · Kora Agency'}
                   </p>
                 </div>
               </div>
@@ -231,7 +243,7 @@ const ChatBot = () => {
                   name="chatbot-input"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Comment puis-je vous aider ?"
+                  placeholder={adminMode ? "Demandez une recherche de prospects…" : "Comment puis-je vous aider ?"}
                   disabled={isTyping}
                   maxLength={500}
                   className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50 disabled:opacity-50"
@@ -251,7 +263,7 @@ const ChatBot = () => {
                 </Button>
               </form>
               <p className="text-[10px] text-slate-500 text-center mt-1.5">
-                Accueil personnalisé · Kora Agency
+                {adminMode ? 'Accès privé administrateur' : 'Accueil personnalisé · Kora Agency'}
               </p>
             </div>
           </motion.div>

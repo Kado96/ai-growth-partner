@@ -9,6 +9,9 @@
     "dev": "concurrently \"cd server && npm run dev\" \"cd client && npm run dev\"",
     "github": "git add . && git commit -m \"update: synchronisation automatique\" && git push origin main",
     "supabase": "node server/scripts/migrateMedia.js && node server/scripts/seedBlogs.js",
+    "sync:preview": "node server/scripts/safeSupabaseTextSync.js --export --compare",
+    "sync:push": "node server/scripts/safeSupabaseTextSync.js --apply --direction=local-to-production --confirm=SAFE_TEXT_SYNC",
+    "sync:pull": "node server/scripts/safeSupabaseTextSync.js --apply --direction=production-to-local --confirm=SAFE_TEXT_SYNC_PULL",
     "rebrand": "echo 'Editez server/config.json pour rebrander toute lagence de maniere dynamique.'"
   },
   "devDependencies": {

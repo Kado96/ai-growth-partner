@@ -7,7 +7,10 @@ const getBaseUrl = () => {
   // Vercel sert uniquement le frontend. Les routes Express vivent sur Render.
   if (/vercel\.app$/i.test(currentHost)) return 'https://ai-growth-partner.onrender.com';
   if (envUrl) return envUrl.replace(/\/$/, '');
-  return import.meta.env.DEV ? '' : window.location.origin;
+    // En développement, appeler directement Express évite les erreurs 500
+    // produites par le proxy Vite lors des longues requêtes n8n/OpenRouter.
+    if (import.meta.env.DEV) return 'http://127.0.0.1:5001';
+    return window.location.origin;
 };
 
 export const API_URL = getBaseUrl();

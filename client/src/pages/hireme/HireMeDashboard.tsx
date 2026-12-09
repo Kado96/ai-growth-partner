@@ -53,6 +53,11 @@ export default function HireMeDashboard() {
   const [skillsText, setSkillsText] = useState('');
   const [skillsList, setSkillsList] = useState<string[]>([]);
   const [profileValidated, setProfileValidated] = useState(false);
+  const [educationText, setEducationText] = useState('');
+  const [experienceText, setExperienceText] = useState('');
+  const [languagesText, setLanguagesText] = useState('');
+  const [availability, setAvailability] = useState('immediate');
+  const [showCvPreview, setShowCvPreview] = useState(false);
 
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -83,6 +88,10 @@ export default function HireMeDashboard() {
           setSkillsText(list.join(', '));
         }
         setProfileValidated(!!data.profile?.profileValidated);
+        setEducationText(Array.isArray(data.profile?.education) ? data.profile.education.map((item: unknown) => typeof item === 'string' ? item : (item as { title?: string; degree?: string })?.title || (item as { degree?: string })?.degree || '').filter(Boolean).join('\n') : '');
+        setExperienceText(Array.isArray(data.profile?.experience) ? data.profile.experience.map((item: unknown) => typeof item === 'string' ? item : (item as { title?: string; role?: string })?.title || (item as { role?: string })?.role || '').filter(Boolean).join('\n') : '');
+        setLanguagesText(Array.isArray(data.profile?.languages) ? data.profile.languages.map((item: unknown) => typeof item === 'string' ? item : (item as { name?: string })?.name || '').filter(Boolean).join(', ') : '');
+        setAvailability(data.profile?.preferences?.availability || 'immediate');
       })
       .catch(() => undefined);
 
@@ -136,6 +145,13 @@ export default function HireMeDashboard() {
         commune,
         phone,
         whatsappNotifConsent: isPremium ? whatsappConsent : false,
+        summary,
+        skills: skillsList,
+        education: educationText.split('\n').map((item) => item.trim()).filter(Boolean),
+        experience: experienceText.split('\n').map((item) => item.trim()).filter(Boolean),
+        languages: languagesText.split(',').map((item) => item.trim()).filter(Boolean),
+        preferences: { availability },
+        profileValidated,
       });
       setMsg('Informations de profil mises à jour avec succès.');
       await refresh();
@@ -207,6 +223,16 @@ export default function HireMeDashboard() {
     } finally {
       setGeneratingTailor(false);
     }
+  };
+
+
+  const saveAndRefreshProfile = async () => {
+    await saveBasics();
+  };
+
+  const printCv = () => {
+    setShowCvPreview(true);
+    window.setTimeout(() => window.print(), 150);
   };
 
   const goPremium = async (offerId = 'hireme_standard') => {
@@ -426,6 +452,78 @@ export default function HireMeDashboard() {
             </div>
           </section>
 
+
+          {/* PROFIL QUICKSALES TRANSFÉRÉ ET CRÉATEUR DE CV */}
+          <section className="rounded-3xl border border-blue-200 bg-blue-50/40 p-6 sm:p-8 space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-4">
+              <div>
+                <h2 className="font-display font-bold text-lg text-slate-900">Mon profil professionnel & mon CV</h2>
+                <p className="text-xs text-slate-600 mt-1">Profil QuickSales transféré dans Kora Agency pour les candidatures et le matching.</p>
+              </div>
+              <Button id="print-candidate-cv" name="print_candidate_cv" type="button" onClick={printCv} className="bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs">
+                <FileText className="h-4 w-4 mr-2" /> Aperçu / imprimer mon CV
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="candidate-education-profile" className="text-xs font-bold text-slate-700">Études et diplômes</Label>
+                <Textarea id="candidate-education-profile" name="candidate_education_profile" value={educationText} onChange={(event) => setEducationText(event.target.value)} placeholder="Un diplôme par ligne" rows={3} className="bg-white border-blue-100 rounded-xl text-xs" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="candidate-experience-profile" className="text-xs font-bold text-slate-700">Expériences professionnelles</Label>
+                <Textarea id="candidate-experience-profile" name="candidate_experience_profile" value={experienceText} onChange={(event) => setExperienceText(event.target.value)} placeholder="Une expérience par ligne" rows={3} className="bg-white border-blue-100 rounded-xl text-xs" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="candidate-languages-profile" className="text-xs font-bold text-slate-700">Langues</Label>
+                <Input id="candidate-languages-profile" name="candidate_languages_profile" value={languagesText} onChange={(event) => setLanguagesText(event.target.value)} placeholder="Français, Kirundi, Anglais" className="bg-white border-blue-100 rounded-xl text-xs" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="candidate-availability-profile" className="text-xs font-bold text-slate-700">Disponibilité</Label>
+                <select id="candidate-availability-profile" name="candidate_availability_profile" value={availability} onChange={(event) => setAvailability(event.target.value)} className="w-full h-10 rounded-xl border border-blue-100 bg-white px-3 text-xs text-slate-700">
+                  <option value="immediate">Immédiate</option>
+                  <option value="1_month">Sous 1 mois</option>
+                  <option value="3_months">Sous 3 mois</option>
+                  <option value="freelance">Missions / Freelance</option>
+                  <option value="unavailable">Indisponible</option>
+                </select>
+              </div>
+            </div>
+            <Button id="save-candidate-profile" name="save_candidate_profile" type="button" onClick={saveAndRefreshProfile} className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs">
+              Enregistrer mon profil CV
+            </Button>
+          </section>
+          {showCvPreview && (
+            <section id="candidate-cv-preview" className="rounded-3xl border border-slate-300 bg-white p-8 shadow-sm space-y-5 print:shadow-none">
+              <div className="flex justify-between items-start gap-4">
+                <div>
+                  <h2 className="text-2xl font-display font-black text-slate-900">{user.firstName} {user.lastName}</h2>
+                  <p className="text-sm font-semibold text-amber-800">{summary ? summary.split(/[.!?]/)[0] : 'Profil professionnel'}</p>
+                  <p className="text-xs text-slate-500">{user.email} · {phone} · {province}{commune ? ', ' + commune : ''}</p>
+                </div>
+                <Button id="close-candidate-cv-preview" name="close_candidate_cv_preview" type="button" variant="outline" onClick={() => setShowCvPreview(false)} className="text-xs print:hidden">Fermer</Button>
+              </div>
+              <div className="border-t border-slate-200 pt-4">
+                <h3 className="font-bold text-slate-900 mb-2">Profil</h3>
+                <p className="text-sm text-slate-700 whitespace-pre-wrap">{summary || 'Ajoutez une présentation professionnelle dans votre profil.'}</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 mb-2">Compétences</h3>
+                <p className="text-sm text-slate-700">{skillsList.join(' · ') || 'Non renseignées'}</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 mb-2">Expérience</h3>
+                <p className="text-sm text-slate-700 whitespace-pre-wrap">{experienceText || 'Non renseignée'}</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 mb-2">Formation</h3>
+                <p className="text-sm text-slate-700 whitespace-pre-wrap">{educationText || 'Non renseignée'}</p>
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 mb-2">Langues</h3>
+                <p className="text-sm text-slate-700">{languagesText || 'Non renseignées'}</p>
+              </div>
+            </section>
+          )}
           {/* OFFRES MATCHÉES AVEC SCORE IA (Si Premium) */}
           {isPremium && (
             <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5 shadow-sm">
