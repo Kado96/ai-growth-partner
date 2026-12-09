@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useConfig } from "@/hooks/use-config";
 import { useQuote } from "@/hooks/use-quote";
-import { getMediaUrl, extractBlogImage } from "@/lib/api";
+import { API_URL, getMediaUrl, extractBlogImage } from "@/lib/api";
 import axios from "axios";
 
 const IconMap: Record<string, any> = {
@@ -27,7 +27,7 @@ const Services = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const { data } = await axios.get(`${import.meta.env.VITE_API_URL || window.location.origin}/api/blogs`);
+        const { data } = await axios.get(`${API_URL}/api/blogs`);
         if (Array.isArray(data)) {
           setBlogs(data);
         }
@@ -88,7 +88,7 @@ const Services = () => {
               }
             }
 
-            const articleImageUrl = extractedBlogImg || service.imagePath || null;
+            const articleImageUrl = service.imagePath || extractedBlogImg || null;
 
             return (
               <motion.div
@@ -114,6 +114,16 @@ const Services = () => {
                         src={getMediaUrl(articleImageUrl)}
                         alt={service.title}
                         className="w-full h-full object-cover"
+                        onError={(event) => {
+                          const fallbackImage = extractedBlogImg && articleImageUrl !== extractedBlogImg
+                            ? getMediaUrl(extractedBlogImg)
+                            : '';
+                          if (fallbackImage && event.currentTarget.src !== fallbackImage) {
+                            event.currentTarget.src = fallbackImage;
+                          } else {
+                            event.currentTarget.style.display = 'none';
+                          }
+                        }}
                       />
                     </div>
                   ) : (

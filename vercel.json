@@ -1,8 +1,11 @@
 {
-  "buildCommand": "npm install --include=dev && npm run build",
-  "outputDirectory": "dist",
-  "installCommand": "npm install --include=dev",
+  "installCommand": "npm install --prefix client --include=dev",
+  "buildCommand": "npm run build --prefix client",
+  "outputDirectory": "client/dist",
   "framework": "vite",
+  "env": {
+    "VITE_API_URL": "https://ai-growth-partner.onrender.com"
+  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]

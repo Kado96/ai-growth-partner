@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useConfig } from "@/hooks/use-config";
-import { getMediaUrl, extractBlogImage } from "@/lib/api";
+import { API_URL, getMediaUrl, extractBlogImage } from "@/lib/api";
 
 const BlogList = () => {
   const { config } = useConfig();
@@ -18,7 +18,7 @@ const BlogList = () => {
     window.scrollTo(0, 0);
     const fetchBlogs = async () => {
       try {
-        const { data } = await axios.get(`${import.meta.env.VITE_API_URL || window.location.origin}/api/blogs`);
+        const { data } = await axios.get(`${API_URL}/api/blogs`);
         setBlogs(data);
       } catch (err) {
         console.error("Erreur chargement des blogs:", err);
@@ -33,19 +33,19 @@ const BlogList = () => {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between pb-12">
       <Header />
 
-      <main className="pb-20 container-narrow section-padding">
+        <main className="w-full max-w-7xl mx-auto pb-20 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
+          className="text-center mb-10 sm:mb-16"
         >
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 font-body font-bold text-amber-800 text-xs tracking-widest uppercase mb-4">
             <BookOpen size={14} /> Kora Agency Insights
           </span>
-          <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 mt-3 leading-tight">
+          <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 mt-3 leading-tight break-words">
             Blog & Expertises Digitales
           </h1>
-          <p className="font-body text-slate-600 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+          <p className="font-body text-slate-600 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed px-1">
             Découvrez nos derniers articles, études de cas et guides sur l'Intelligence Artificielle, le développement mobile, la communication et la data au Burundi.
           </p>
         </motion.div>
@@ -59,7 +59,7 @@ const BlogList = () => {
             <p className="text-slate-500 font-bold">Aucun article publié pour le moment.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {blogs.map((blog) => {
               // Extraction intelligente de la 1ère image (Markdown custom, Markdown standard ou HTML)
               const imageInContent = extractBlogImage(blog.content);
@@ -75,7 +75,7 @@ const BlogList = () => {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 overflow-hidden flex flex-col group"
+                  className="min-w-0 rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 overflow-hidden flex flex-col group"
                 >
                   <div className="relative aspect-video overflow-hidden bg-slate-100">
                     {imageUrl ? (
@@ -83,6 +83,8 @@ const BlogList = () => {
                         src={getMediaUrl(imageUrl)}
                         alt={blog.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        onError={(event) => { event.currentTarget.style.display = 'none'; }}
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300 flex items-center justify-center">
@@ -102,7 +104,7 @@ const BlogList = () => {
                       </span>
                     </div>
 
-                    <h2 className="font-display font-bold text-xl text-slate-900 group-hover:text-primary transition-colors line-clamp-2 mb-3 leading-snug">
+                    <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 group-hover:text-primary transition-colors line-clamp-3 mb-3 leading-snug break-words">
                       {blog.title}
                     </h2>
 
