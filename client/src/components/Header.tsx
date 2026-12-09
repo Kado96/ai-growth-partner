@@ -53,7 +53,7 @@ const Header = () => {
 
       <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/90">
         <div className="container mx-auto px-4 md:px-8 py-3 flex items-center justify-between max-w-7xl">
-          <Link to="/" className="flex items-center gap-2.5 hover:opacity-95 transition-opacity py-1">
+          <Link to="/admin" className="flex items-center gap-2.5 hover:opacity-95 transition-opacity py-1" aria-label="Ouvrir l'administration">
             {config?.branding?.logoPath && (
               <img
                 src={config.branding.logoPath.startsWith("http") ? config.branding.logoPath : `${API_URL}${config.branding.logoPath}`}

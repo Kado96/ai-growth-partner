@@ -20,8 +20,11 @@ import ReactMarkdown from 'react-markdown';
 import axios from 'axios';
 import { API_URL, loginAdmin, updateConfig, getMediaUrl } from '@/lib/api';
 
-const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => void, medias: any[] }) => (
-  <Dialog>
+const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => void, medias: any[] }) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+  <Dialog open={isOpen} onOpenChange={setIsOpen}>
     <DialogTrigger asChild>
       <Button variant="link" size="sm" className="text-accent hover:text-accent/80 h-auto p-0 font-bold uppercase text-[9px] tracking-widest">
         <ImageIcon size={12} className="mr-1" /> Parcourir la bibliothèque
@@ -43,6 +46,7 @@ const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => v
               key={media.id}
               onClick={() => {
                 onSelect(media.path);
+              setIsOpen(false);
                 toast.success("Image sélectionnée");
               }}
               className="relative group rounded-xl overflow-hidden border border-white/5 bg-white/5 aspect-square cursor-pointer hover:border-accent transition-all"
@@ -61,7 +65,8 @@ const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => v
       </div>
     </DialogContent>
   </Dialog>
-);
+  );
+};
 
 const Admin = () => {
   const { config, refresh } = useConfig();

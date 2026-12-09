@@ -3,8 +3,10 @@ import { normalizeConfig } from '@/lib/normalizeConfig';
 
 const getBaseUrl = () => {
   const envUrl = (import.meta.env.VITE_API_URL || '').trim();
-  // Dev: proxy Vite. Prod Netlify: VITE_API_URL = Render (netlify.toml).
-  if (envUrl) return envUrl;
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  // Vercel sert uniquement le frontend. Les routes Express vivent sur Render.
+  if (/vercel\.app$/i.test(currentHost)) return 'https://ai-growth-partner.onrender.com';
+  if (envUrl) return envUrl.replace(/\/$/, '');
   return import.meta.env.DEV ? '' : window.location.origin;
 };
 
