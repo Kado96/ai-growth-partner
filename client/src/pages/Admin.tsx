@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AdminOpportunites from '@/components/AdminOpportunites';
 import AdminTextes from '@/components/admin/AdminTextes';
+import ChatBot from '@/components/ChatBot';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription
 } from "@/components/ui/dialog";
@@ -527,6 +528,7 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-[#05070a] text-slate-200">
+      <ChatBot adminMode token={token} />
       {/* Top Header */}
       <header className="border-b border-white/5 bg-slate-950/50 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2">

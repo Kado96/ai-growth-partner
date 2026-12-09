@@ -1114,6 +1114,7 @@ const buildOfflineReply = (message, config, matchedServices, history = []) => {
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { alexaBrain } = require('./services/alexaBrain');
+const { startKnowledgeSyncScheduler } = require('./services/knowledgeSyncService');
 
 app.post('/api/chat', async (req, res) => {
     try {
@@ -1201,7 +1202,56 @@ ${historyText ? `HISTORIQUE DE LA CONVERSATION :\n${historyText}` : ''}`;
     }
 });
 
+// Recherche de prospects via le workflow n8n déjà existant.
+// Route privée : le chatbot public Alexa ne peut pas déclencher cette action.
+app.post('/api/admin/jarvis', requireAdmin, async (req, res) => {
+    try {
+        const { message } = req.body || {};
+        if (!message || typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({ error: 'Message requis.' });
+        }
+
+        const n8nBaseUrl = (process.env.N8N_BASE_URL || '').replace(/\/$/, '');
+        const webhookUrl = process.env.N8N_JARVIS_WEBHOOK_URL
+            || process.env.JARVIS_N8N_WEBHOOK_URL
+            || (n8nBaseUrl ? `${n8nBaseUrl}/webhook/kora-alexa-admin` : '')
+            || 'https://n8n-ajs5.onrender.com/webhook/kora-alexa-admin';
+        if (!webhookUrl) {
+            return res.status(503).json({ error: 'Le webhook n8n de recherche de prospects n’est pas configuré sur le serveur.' });
+        }
+
+        const response = await axios.post(webhookUrl, {
+            message: message.trim(),
+            query: message.trim(),
+            source: 'kora-agency-admin',
+            requestedFields: ['name', 'category', 'phone', 'whatsapp', 'address', 'website', 'email', 'socials'],
+            timestamp: new Date().toISOString()
+        }, { timeout: 120000 });
+
+        const payload = response.data;
+        const item = Array.isArray(payload) ? payload[0] : payload;
+        const answer = item?.response || item?.answer || item?.output || item?.message || item?.text || payload;
+        return res.json({ response: typeof answer === 'string' ? answer : JSON.stringify(answer, null, 2), data: payload });
+    } catch (error) {
+        console.error('[JARVIS_N8N_ERROR]', error.message);
+        return res.status(error.response?.status || 502).json({ error: 'Impossible de joindre le workflow n8n.', details: error.response?.data || error.message });
+    }
+});
+
 // --- ROUTES BASE DE CONNAISSANCE (ADMIN) ---
+// Instantané public de la connaissance Kora, utilisable par le site et les
+// intégrations sans exposer les données privées de l'administration.
+app.get('/api/knowledge/public.txt', async (_req, res) => {
+    try {
+        const snapshot = await Setting.findByPk('kora_public_knowledge_snapshot');
+        const metadata = snapshot?.value ? JSON.parse(snapshot.value) : null;
+        if (!metadata?.url) return res.status(404).type('text/plain').send('Base de connaissance en cours de synchronisation.');
+        return res.redirect(metadata.url);
+    } catch (error) {
+        return res.status(500).type('text/plain').send('Base de connaissance indisponible.');
+    }
+});
+
 app.get('/api/knowledge', requireAdmin, async (req, res) => {
     try {
         const items = await Knowledge.findAll({ order: [['createdAt', 'DESC']] });
@@ -1487,4 +1537,8 @@ app.listen(PORT, '0.0.0.0', () => {
     } catch (err) {
         console.error('[INIT] HireMe scheduler failed:', err.message);
     }
+    startKnowledgeSyncScheduler({
+        getConfig,
+        onSync: () => alexaBrain.invalidate(),
+    });
 });

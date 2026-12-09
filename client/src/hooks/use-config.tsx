@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { fetchConfig } from '@/lib/api';
+import { fetchConfig, getMediaUrl } from '@/lib/api';
 import { normalizeConfig } from '@/lib/normalizeConfig';
 
 interface ConfigContextType {
@@ -47,6 +47,26 @@ export const ConfigProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       document.title = `${config.branding.name} | ${config.branding.motto || 'AI Growth Partner'}`;
     }
   }, [config]);
+
+  // Le favicon suit le logo choisi dans l'administration. On le fait ici,
+  // après le chargement de la configuration, pour fonctionner aussi avec les
+  // URLs Supabase utilisées en production.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    const logoPath = config?.branding?.logoPath || '/logo.PNG';
+    const faviconUrl = getMediaUrl(logoPath);
+    let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      document.head.appendChild(favicon);
+    }
+
+    favicon.type = 'image/png';
+    favicon.href = faviconUrl;
+  }, [config?.branding?.logoPath]);
 
   return (
     <ConfigContext.Provider value={{ config, loading, refresh: loadConfig }}>
