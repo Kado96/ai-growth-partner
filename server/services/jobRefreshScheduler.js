@@ -98,17 +98,9 @@ function startJobRefreshScheduler() {
   // 1. Initialiser le cron quotidien 06h00 & 18h00 Burundi
   scheduleNextDailyRun();
 
-  // 2. Rafraîchissement automatique d'actualisation toutes les 1 heure (3600s)
-  const intervalMs = Number(process.env.HIREME_REFRESH_MS) || (60 * 60 * 1000);
-  console.log(`[HIREME_SCHED] Rafraîchissement automatique actif toutes les 1 heure (${Math.round(intervalMs / 60000)} minutes)`);
-  intervalTimer = setInterval(() => {
-    executeCollectionRoutine('HOURLY_POLL');
-  }, intervalMs);
-
-  // 3. Passe rapide d'amorçage au démarrage (après 5s) si demandé ou si base vide
-  setTimeout(() => {
-    executeCollectionRoutine('SERVER_STARTUP');
-  }, 5000);
+  // La collecte automatique est limitée aux deux horaires demandés : 06h00 et 18h00.
+  // Les boutons admin et l'endpoint manuel restent disponibles pour une collecte ponctuelle.
+  console.log('[HIREME_SCHED] Collecte automatique limitée à 06h00 et 18h00 heure du Burundi');
 }
 
 function stopJobRefreshScheduler() {
