@@ -1234,7 +1234,31 @@ app.post('/api/admin/jarvis', requireAdmin, async (req, res) => {
         return res.json({ response: typeof answer === 'string' ? answer : JSON.stringify(answer, null, 2), data: payload });
     } catch (error) {
         console.error('[JARVIS_N8N_ERROR]', error.message);
-        return res.status(error.response?.status || 502).json({ error: 'Impossible de joindre le workflow n8n.', details: error.response?.data || error.message });
+
+        // Le relais n8n reste prioritaire, mais l’interface admin ne doit jamais
+        // tomber en 500 lorsque n8n est en veille, indisponible ou en erreur.
+        // On conserve donc une réponse intelligente locale, puis OpenRouter si disponible.
+        try {
+            const fallbackConfig = await getConfig();
+            const fallbackBrain = await alexaBrain.answer(message.trim(), fallbackConfig, []);
+            const fallbackPrompt = `Tu es Alexa, l'assistante administratrice de Kora Agency.\n\n` +
+                `Le relais n8n est momentanément indisponible. Réponds honnêtement sans prétendre avoir exécuté une action. ` +
+                `Explique brièvement que la demande sera relancée dès que le relais sera disponible. ` +
+                `Pour les demandes de recherche ou d'administration, indique clairement ce qui manque et demande confirmation si nécessaire.\n\n` +
+                `Contexte utile du site :\n${fallbackBrain.contextForLlm || ''}`;
+            if (process.env.OPENROUTER_API_KEY) {
+                const fallbackResponse = await generateWithOpenRouter(fallbackPrompt, message.trim());
+                return res.json({ response: fallbackResponse, mode: 'openrouter-local-fallback', n8nAvailable: false });
+            }
+            return res.json({ response: fallbackBrain.answer, mode: 'local-fallback', n8nAvailable: false });
+        } catch (fallbackError) {
+            console.error('[JARVIS_FALLBACK_ERROR]', fallbackError.message);
+            return res.json({
+                response: 'Alexa est temporairement indisponible pour cette commande. Le service va être réessayé automatiquement.',
+                mode: 'safe-fallback',
+                n8nAvailable: false
+            });
+        }
     }
 });
 
