@@ -1114,7 +1114,7 @@ const buildOfflineReply = (message, config, matchedServices, history = []) => {
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { alexaBrain } = require('./services/alexaBrain');
-const { startKnowledgeSyncScheduler } = require('./services/knowledgeSyncService');
+const { startKnowledgeSyncScheduler, syncKnowledgeSnapshot } = require('./services/knowledgeSyncService');
 
 app.post('/api/chat', async (req, res) => {
     try {
@@ -1235,6 +1235,82 @@ app.post('/api/admin/jarvis', requireAdmin, async (req, res) => {
     } catch (error) {
         console.error('[JARVIS_N8N_ERROR]', error.message);
         return res.status(error.response?.status || 502).json({ error: 'Impossible de joindre le workflow n8n.', details: error.response?.data || error.message });
+    }
+});
+
+// Commandes d'administration pilotables par Alexa/n8n.
+// L'endpoint reste privé et n'autorise qu'une liste d'actions explicites.
+app.post('/api/admin/alexa', requireAdmin, async (req, res) => {
+    const { action, payload = {}, confirm = false } = req.body || {};
+    const destructive = new Set(['blog.delete', 'knowledge.delete', 'media.delete', 'contact.delete']);
+    try {
+        if (!action || typeof action !== 'string') {
+            return res.status(400).json({ success: false, error: 'Action requise.' });
+        }
+        if (destructive.has(action) && confirm !== true) {
+            return res.status(409).json({ success: false, confirmationRequired: true, error: 'Confirmation explicite requise.' });
+        }
+
+        if (action === 'config.get') return res.json({ success: true, data: await getConfig() });
+        if (action === 'config.update') {
+            const current = await getConfig();
+            const merge = (base, patch) => Object.entries(patch || {}).reduce((out, [key, value]) => ({
+                ...out,
+                [key]: value && typeof value === 'object' && !Array.isArray(value)
+                    ? merge(out[key] && typeof out[key] === 'object' ? out[key] : {}, value)
+                    : value,
+            }), { ...base });
+            const next = merge(current, payload);
+            await saveConfig(next);
+            return res.json({ success: true, data: next });
+        }
+
+        if (action === 'blog.list') return res.json({ success: true, data: await Blog.findAll({ order: [['createdAt', 'DESC']] }) });
+        if (action === 'blog.create') return res.status(201).json({ success: true, data: await Blog.create(payload) });
+        if (action === 'blog.update') {
+            const item = await Blog.findByPk(payload.id);
+            if (!item) return res.status(404).json({ success: false, error: 'Blog introuvable.' });
+            await item.update(payload);
+            return res.json({ success: true, data: item });
+        }
+        if (action === 'blog.delete') {
+            const item = await Blog.findByPk(payload.id);
+            if (!item) return res.status(404).json({ success: false, error: 'Blog introuvable.' });
+            await item.destroy();
+            return res.json({ success: true, deleted: payload.id });
+        }
+
+        if (action === 'knowledge.list') return res.json({ success: true, data: await Knowledge.findAll({ order: [['createdAt', 'DESC']] }) });
+        if (action === 'knowledge.create') return res.status(201).json({ success: true, data: await Knowledge.create(payload) });
+        if (action === 'knowledge.delete') {
+            const item = await Knowledge.findByPk(payload.id);
+            if (!item) return res.status(404).json({ success: false, error: 'Connaissance introuvable.' });
+            await item.destroy();
+            return res.json({ success: true, deleted: payload.id });
+        }
+
+        if (action === 'media.list') return res.json({ success: true, data: await Media.findAll({ order: [['createdAt', 'DESC']] }) });
+        if (action === 'stats') {
+            const { Op } = require('sequelize');
+            const todayStart = new Date();
+            todayStart.setHours(0, 0, 0, 0);
+            const data = {
+                totalVisits: await Visitor.count(),
+                uniqueVisitors: await Visitor.count({ distinct: true, col: 'ip' }),
+                todayVisits: await Visitor.count({ where: { createdAt: { [Op.gte]: todayStart } } }),
+                recentVisitors: await Visitor.findAll({ order: [['createdAt', 'DESC']], limit: 50 }),
+            };
+            return res.json({ success: true, data });
+        }
+        if (action === 'knowledge.sync') {
+            const result = await syncKnowledgeSnapshot(getConfig);
+            return res.json({ success: true, data: result });
+        }
+
+        return res.status(400).json({ success: false, error: `Action Alexa inconnue: ${action}` });
+    } catch (error) {
+        console.error('[ALEXA_ADMIN_ERROR]', action, error);
+        return res.status(500).json({ success: false, error: error.message || 'Action admin impossible.' });
     }
 });
 
