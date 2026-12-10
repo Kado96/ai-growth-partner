@@ -418,6 +418,8 @@ export default function HireMeOffers() {
             </label>
             <div className="relative">
               <select
+                id="offers-country"
+                name="country"
                 aria-label="Pays"
                 value={selectedCountry}
                 onChange={(e) => handleCountryChange(e.target.value)}
@@ -440,6 +442,8 @@ export default function HireMeOffers() {
             </label>
             <div className="relative">
               <select
+                id="offers-domain"
+                name="domain"
                 aria-label="Domaine / Métier du poste"
                 value={selectedDomain}
                 onChange={(e) => handleDomainChange(e.target.value)}
@@ -462,6 +466,8 @@ export default function HireMeOffers() {
             </label>
             <div className="relative">
               <select
+                id="offers-location"
+                name="location"
                 aria-label="Localisation / Ville"
                 value={selectedLocation}
                 onChange={(e) => handleLocationChange(e.target.value)}
@@ -484,6 +490,8 @@ export default function HireMeOffers() {
             </label>
             <div className="relative">
               <select
+                id="offers-contract"
+                name="contract"
                 aria-label="Type de contrat"
                 value={selectedContract}
                 onChange={(e) => handleContractChange(e.target.value)}
@@ -506,6 +514,8 @@ export default function HireMeOffers() {
             </label>
             <div className="relative">
               <select
+                id="offers-sort"
+                name="sort"
                 aria-label="Trier par"
                 value={selectedSort}
                 onChange={(e) => handleSortChange(e.target.value)}

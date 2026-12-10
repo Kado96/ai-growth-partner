@@ -75,6 +75,7 @@
 @layer base {
   * {
     @apply border-border;
+    min-width: 0;
   }
 
   html {
@@ -89,6 +90,36 @@
     font-family: var(--font-body);
     line-height: 1.65;
     letter-spacing: -0.01em;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  iframe,
+  svg {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    height: auto;
+  }
+
+  pre,
+  code,
+  table {
+    max-width: 100%;
+  }
+
+  pre,
+  table {
+    overflow-x: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -120,6 +151,29 @@
   .bg-indigo-900 h1, .bg-indigo-900 h2, .bg-indigo-900 h3, .bg-indigo-900 h4,
   .bg-black h1, .bg-black h2, .bg-black h3, .bg-black h4 {
     color: #ffffff;
+  }
+}
+
+@media (max-width: 639px) {
+  h1 { font-size: clamp(2rem, 10vw, 2.75rem); }
+  h2 { font-size: clamp(1.45rem, 8vw, 2.15rem); }
+  h3 { font-size: clamp(1.2rem, 6vw, 1.65rem); }
+
+  .prose {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    overflow-wrap: anywhere;
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
   }
 }
 
