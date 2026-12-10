@@ -938,6 +938,8 @@ export const KoraAgencyNewDesign: React.FC = () => {
                         {field.label}
                       </label>
                       <input
+                        id={`contact-${field.key}`}
+                        name={field.key}
                         type={field.type}
                         placeholder={field.placeholder}
                         value={(formData as any)[field.key]}
@@ -960,6 +962,8 @@ export const KoraAgencyNewDesign: React.FC = () => {
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   <label style={{ fontSize: 11, fontWeight: 800, color: C.text, textTransform: "uppercase", letterSpacing: "0.5px" }}>Sujet</label>
                   <select
+                    id="contact-subject"
+                    name="subject"
                     value={formData.sujet}
                     onChange={(e) => setFormData((f) => ({ ...f, sujet: e.target.value }))}
                     style={{
@@ -985,6 +989,8 @@ export const KoraAgencyNewDesign: React.FC = () => {
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   <label style={{ fontSize: 11, fontWeight: 800, color: C.text, textTransform: "uppercase", letterSpacing: "0.5px" }}>Votre message *</label>
                   <textarea
+                    id="contact-message"
+                    name="message"
                     rows={4}
                     placeholder="Décrivez votre besoin ou votre projet..."
                     value={formData.message}

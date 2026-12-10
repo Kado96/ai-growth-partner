@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useConfig } from "@/hooks/use-config";
 import { useQuote } from "@/hooks/use-quote";
-import { getMediaUrl } from "@/lib/api";
+import { API_URL, getMediaUrl } from "@/lib/api";
 import { normalizeTags } from "@/lib/normalizeConfig";
 import axios from "axios";
 import Header from "@/components/Header";
@@ -52,7 +52,7 @@ const BlogDetail = () => {
     useEffect(() => {
         const fetchBlog = async () => {
             try {
-                const response = await axios.get(`${import.meta.env.VITE_API_URL || window.location.origin}/api/blogs/${serviceId}`);
+                const response = await axios.get(`${API_URL}/api/blogs/${serviceId}`);
                 setBlog(response.data);
             } catch (err) {
                 console.error("Erreur lors de la récupération du blog:", err);

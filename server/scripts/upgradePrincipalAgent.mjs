@@ -67,8 +67,11 @@ const tools = [
   httpTool('prepare_email_campaign', 'Prépare des emails personnalisés sans les envoyer.', 'https://n8n-ajs5.onrender.com/webhook/lead-gen-campaign', "={{ JSON.stringify({ request: $fromAI('request','objectif','string'), audience: $fromAI('audience','liste de prospects','string'), subject: $fromAI('subject','objet','string'), tone: $fromAI('tone','ton','string') || 'professionnel' }) }}", 5),
   httpTool('job_offers', 'Recherche les offres d’emploi pertinentes.', 'https://ai-growth-partner.onrender.com/api/hireme/offers', "={{ JSON.stringify({ country: $fromAI('country','pays','string') || 'Burundi', q: $fromAI('query','métier','string'), limit: $fromAI('limit','nombre','number') || 20 }) }}", 6),
   httpTool('publish_content', 'Prépare ou publie du contenu via le workflow configuré.', 'https://n8n-ajs5.onrender.com/webhook/kora-article-publish', "={{ JSON.stringify({ title: $fromAI('title','titre','string'), content: $fromAI('content','contenu','string'), platforms: $fromAI('platforms','plateformes','string'), confirm: $fromAI('confirm','confirmation','boolean') || false }) }}", 7),
-  httpTool('site_admin', 'Administre config, blogs, connaissances, statistiques et synchronisation.', 'https://ai-growth-partner.onrender.com/api/admin/alexa', "={{ JSON.stringify({ action: $fromAI('action','action admin','string'), payload: JSON.parse($fromAI('payload','payload JSON','string') || '{}'), confirm: $fromAI('confirm','confirmation','boolean') || false }) }}", 8, { authentication: 'predefinedCredentialType', nodeCredentialType: 'httpHeaderAuth', credentials: { httpHeaderAuth: { id: adminCredentialId, name: 'Kora Agency Admin API' } } }),
 ];
+
+const adminTool = httpTool('site_admin', 'Administre config, blogs, connaissances, statistiques et synchronisation.', 'https://ai-growth-partner.onrender.com/api/admin/alexa', "={{ JSON.stringify({ action: $fromAI('action','action admin','string'), payload: JSON.parse($fromAI('payload','payload JSON','string') || '{}'), confirm: $fromAI('confirm','confirmation','boolean') || false }) }}", 8, { authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth' });
+adminTool.credentials = { httpHeaderAuth: { id: adminCredentialId, name: 'Kora Agency Admin API' } };
+tools.push(adminTool);
 
 for (const candidate of tools) {
   const existing = nodes.find((node) => node.name === candidate.name);

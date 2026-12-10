@@ -24,7 +24,7 @@ const uploadMedia = async (file, generatedUuid) => {
   const fileExt = path.extname(file.originalname);
   const fileName = `${generatedUuid}${fileExt}`;
 
-  if (environment === 'production' || process.env.DATABASE_URL) {
+  if (supabase) {
     if (!supabase) throw new Error('Supabase Client not initialized pour Production.');
     // Mettre sur Supabase
     const { data, error } = await supabase.storage

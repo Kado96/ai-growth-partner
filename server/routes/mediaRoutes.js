@@ -6,12 +6,12 @@ const Media = require('../models/Media');
 
 const router = express.Router();
 
-// Filter only image mime types
+// Images et vidéos sont stockées dans Supabase Storage en production.
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image/')) {
+  if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
     cb(null, true);
   } else {
-    cb(new Error('Seules les images (PNG, JPG, WEBP, SVG) sont autorisées !'), false);
+    cb(new Error('Seules les images et vidéos sont autorisées.'), false);
   }
 };
 
@@ -26,7 +26,10 @@ router.get('/', async (req, res) => {
     const { Op } = require('sequelize');
     const medias = await Media.findAll({
       where: {
-        mimeType: { [Op.like]: 'image/%' }
+        [Op.or]: [
+          { mimeType: { [Op.like]: 'image/%' } },
+          { mimeType: { [Op.like]: 'video/%' } }
+        ]
       },
       order: [['createdAt', 'DESC']]
     });

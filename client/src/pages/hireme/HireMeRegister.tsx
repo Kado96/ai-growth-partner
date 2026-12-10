@@ -205,6 +205,8 @@ export default function HireMeRegister() {
           {/* Saisie d'un intitulé libre */}
           <div className="flex gap-2">
             <Input
+              id="custom-role"
+              name="custom_role"
               placeholder="Autre poste (ex: Développeur React, Chauffeur...)"
               value={customRoleInput}
               onChange={(e) => setCustomRoleInput(e.target.value)}

@@ -1,14 +1,14 @@
 (function () {
-  // En environnement local ou dev, ne pas charger le tracker externe pour éviter les erreurs 404/ERR_NAME_NOT_RESOLVED
-  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+  // Désactivé par défaut : le site ne doit jamais dépendre d'un tracker externe.
+  // Pour l'activer explicitement depuis une intégration maîtrisée : window.__KORA_ENABLE_METRICOOL__ = true
+  if (typeof window === "undefined" || window.__KORA_ENABLE_METRICOOL__ !== true) {
     return;
   }
   var script = document.createElement("script");
   script.src = "https://tracker.metricool.com/resources/be.js";
   script.async = true;
   script.onerror = function () {
-    // Silent fail — tracker.metricool.com inaccessible en local/dev
-    console.warn("[Metricool] Tracker non disponible (hors-ligne ou env. local).");
+    // Échec silencieux : Metricool est optionnel.
   };
   script.onload = function () {
     if (typeof beTracker !== "undefined" && beTracker.t) {

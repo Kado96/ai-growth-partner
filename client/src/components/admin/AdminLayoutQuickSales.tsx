@@ -154,6 +154,8 @@ export const AdminLayoutQuickSales = ({
             <div className="hidden md:flex items-center relative">
               <Search className="absolute left-3.5 h-4 w-4 text-slate-400" />
               <input
+                id="admin-search"
+                name="admin_search"
                 type="text"
                 placeholder="Rechercher..."
                 value={searchTerm}

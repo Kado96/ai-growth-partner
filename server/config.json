@@ -3,7 +3,7 @@
     "name": "Kora Agency",
     "motto": "Technologie utile, accessible et locale",
     "description": "Agence de communication, technologie et solutions digitales : web, mobile, IA, collecte de données et suivi-évaluation pour entreprises, ONG, institutions et particuliers",
-    "logoPath": "/media/9a057c10-18b8-4f3c-b0e5-16a30928e486.png",
+    "logoPath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/9a057c10-18b8-4f3c-b0e5-16a30928e486.png",
     "email": "koraagency105@gmail.com",
     "phone": "+257 79 92 88 64",
     "address": "Bujumbura, Burund"
@@ -17,7 +17,7 @@
         "title": "Développement Web & Plateformes SaaS (ex. ECOLE DEMO)",
         "description": "Conception de sites vitrines sur mesure, plateformes e-commerce et applications web d'entreprise performantes, réactives et sécurisées.",
         "category": "Ingénierie Web",
-        "imagePath": "/media/39469e18-36fd-49eb-86d1-c05fba126ed1.PNG",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/39469e18-36fd-49eb-86d1-c05fba126ed1.PNG",
         "tags": [
           "React",
           "Node.js",
@@ -31,7 +31,7 @@
         "title": "Développement d'Applications Android (ex. Agashop)",
         "description": "Applications mobiles Android performantes (Capacitor/Native), optimisées pour les réseaux locaux, mode hors-ligne et notifications instantanées.",
         "category": "Mobile",
-        "imagePath": "/media/agashop-mobile.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/agashop-mobile.png",
         "tags": [
           "Android",
           "Capacitor",
@@ -45,7 +45,7 @@
         "title": "E-commerce & Intégration AfriPay (ex. KUKASOKO)",
         "description": "Boutiques en ligne et marketplaces clés en main connectées aux paiements locaux burundais (LumiCash, EcoCash, AfriPay, Bancobu).",
         "category": "Fintech & E-commerce",
-        "imagePath": "/media/kukasoko-banner.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/kukasoko-banner.png",
         "tags": [
           "AfriPay",
           "LumiCash",
@@ -59,7 +59,7 @@
         "title": "Solutions de Gestion — QuickSales & ERP Scolaire",
         "description": "Logiciels de caisse, facturation, gestion des stocks, gestion scolaire et tableaux de bord financiers adaptés aux réalités de nos commerces.",
         "category": "Solutions Métier",
-        "imagePath": "/media/umurerwa-dashboard.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/umurerwa-dashboard.png",
         "tags": [
           "Gestion de Caisse",
           "Inventaire",
@@ -73,7 +73,7 @@
         "title": "Collecte de Données, Enquêtes & n8n (ex. FoodPrice)",
         "description": "Scraping automatisé, pipelines de traitement de données (n8n, Python), formulaires mobiles d'enquêtes terrain et synchronisation Google Sheets en temps réel.",
         "category": "Data & Automatisation",
-        "imagePath": "/media/umurerwa-notes.jpg",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/umurerwa-notes.jpg",
         "tags": [
           "n8n",
           "Google Sheets",
@@ -87,7 +87,7 @@
         "title": "Intelligence Artificielle & Automatisation WhatsApp",
         "description": "Agents intelligents sur WhatsApp pour le service client, chatbots en Kirundi/Français et automatisation des réponses 24h/24.",
         "category": "IA & Automatisation",
-        "imagePath": "/media/communication-digitale.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/communication-digitale.png",
         "tags": [
           "Chatbot WhatsApp",
           "Kirundi IA",
@@ -134,11 +134,11 @@
     "items": [
       {
         "id": "umurerwa",
-        "title": "UMURERWA — ERP Scolaire Intégré",
+        "title": "ECOLE DEMO — ERP Scolaire Intégré",
         "client": "Établissements d'Enseignement Primaire & Secondaire",
         "description": "Plateforme intégrale de gestion scolaire : saisie et calcul automatique des bulletins, contrôle des présences par QR code, emploi du temps dynamique et portail parents en temps réel.",
         "impact": "100% zéro erreur de calcul de moyenne, 3h économisées par prof/semaine, communication directe avec les parents",
-        "imagePath": "/media/projet-umurerwa.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/projet-umurerwa.png",
         "tags": [
           "ERP Scolaire",
           "SaaS",
@@ -152,7 +152,7 @@
         "client": "Commerce local & Vendeurs multi-boutiques",
         "description": "Marketplace burundaise e-commerce avec paiement mobile instantané (LumiCash, EcoCash, Bancobu) via la passerelle AfriPay, gestion de panier fluide et suivi de commandes.",
         "impact": "Paiements mobiles 100% automatisés, zéro fraude sur les reçus, encaissement direct en FBu",
-        "imagePath": "/media/kukasoko-banner.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/kukasoko-banner.png",
         "tags": [
           "E-Commerce",
           "AfriPay",
@@ -166,7 +166,7 @@
         "client": "Boutiques, Supérettes & Pharmacies de Bujumbura",
         "description": "Logiciel de caisse tactile et gestion d'inventaire en temps réel, alertes de péremption, rapports financiers quotidiens et synchronisation multi-terminaux Android et PC.",
         "impact": "Bilan de clôture de caisse en 30 secondes, réduction des pertes de stock de 85%",
-        "imagePath": "/media/umurerwa-dashboard.png",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/umurerwa-dashboard.png",
         "tags": [
           "POS",
           "Stock",
@@ -180,7 +180,7 @@
         "client": "Analystes de marché & Acteurs agro-alimentaires",
         "description": "Système automatisé de scraping de prix de denrées sur les marchés locaux, pipeline n8n de structuration et synchronisation instantanée vers Google Sheets et bases SQL.",
         "impact": "Veille quotidienne automatisée sans saisie manuelle, reporting instantané",
-        "imagePath": "/media/umurerwa-notes.jpg",
+        "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/umurerwa-notes.jpg",
         "tags": [
           "Scraping",
           "n8n",
@@ -208,7 +208,7 @@
         "label": "Focus Burundi & kirundi"
       }
     ],
-    "imagePath": "/media/ads-poster.jpg"
+    "imagePath": "https://oaljyaenvloixgupjshj.supabase.co/storage/v1/object/public/media/ads-poster.jpg"
   },
   "clients": [
     "Entreprises",
