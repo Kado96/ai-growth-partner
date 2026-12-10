@@ -20,6 +20,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import axios from 'axios';
 import { API_URL, loginAdmin, updateConfig, getMediaUrl } from '@/lib/api';
+import { extractArticleVideoUrl, getYouTubeEmbedUrl, withArticleVideoMarker } from '@/lib/video';
 
 const ImagePickerButton = ({ onSelect, medias }: { onSelect: (path: string) => void, medias: any[] }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -92,6 +93,7 @@ const Admin = () => {
     serviceId: '',
     title: '',
     content: '',
+    videoUrl: '',
     tags: '',
     readingTime: 5
   });
@@ -289,6 +291,7 @@ const Admin = () => {
     try {
       const payload = {
         ...newBlog,
+        content: withArticleVideoMarker(newBlog.content, newBlog.videoUrl),
         id: newBlog.id || undefined,
         slug: newBlog.slug || newBlog.serviceId, // Fallback automatique
         tags: typeof newBlog.tags === 'string'
@@ -299,7 +302,7 @@ const Admin = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success(newBlog.id ? "Article mis à jour avec succès !" : "Nouvel article publié avec succès !");
-      setNewBlog({ id: '', slug: '', serviceId: '', title: '', content: '', tags: '', readingTime: 5 });
+      setNewBlog({ id: '', slug: '', serviceId: '', title: '', content: '', videoUrl: '', tags: '', readingTime: 5 });
       fetchBlogs();
     } catch (e) { toast.error("Échec de la sauvegarde du blog."); }
     finally { setIsSavingBlog(false); }
@@ -1162,7 +1165,7 @@ const Admin = () => {
                   </div>
                   {newBlog.id && (
                     <Button
-                      onClick={() => setNewBlog({ id: '', slug: '', serviceId: '', title: '', content: '', tags: '', readingTime: 5 })}
+                      onClick={() => setNewBlog({ id: '', slug: '', serviceId: '', title: '', content: '', videoUrl: '', tags: '', readingTime: 5 })}
                       variant="outline"
                       className="border-white/10 hover:bg-white/10 text-white rounded-full text-xs font-bold gap-2"
                     >
@@ -1249,6 +1252,21 @@ const Admin = () => {
                           className="bg-slate-900 border-slate-700 font-mono text-base text-slate-100 rounded-[2rem] p-6 focus:ring-blue-500/20 min-h-[420px] leading-relaxed"
                           placeholder="# Introduction...\n\nÉcrivez ici le texte de votre article. Utilisez la médiathèque à droite pour poser des visuels..."
                         />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label htmlFor="blog-video-url" className="text-xs uppercase font-extrabold text-blue-400 tracking-wider">URL vidéo YouTube (optionnel)</label>
+                        <Input
+                          id="blog-video-url"
+                          name="blog_video_url"
+                          type="url"
+                          value={newBlog.videoUrl}
+                          onChange={(event) => setNewBlog({ ...newBlog, videoUrl: event.target.value })}
+                          className="bg-slate-900 border-slate-700 h-12 rounded-xl text-white text-sm font-semibold placeholder:text-slate-500"
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          autoComplete="url"
+                        />
+                        <p className="text-xs text-slate-500">La vidéo sera visible directement dans l’article, avec un lien pour l’ouvrir sur YouTube.</p>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1344,6 +1362,20 @@ const Admin = () => {
                                     )
                                   }}
                                 >
+                                  {getYouTubeEmbedUrl(newBlog.videoUrl) && (
+                                    <div className="not-prose mb-8 overflow-hidden rounded-2xl border border-white/10 bg-black shadow-xl">
+                                      <div className="aspect-video w-full">
+                                        <iframe
+                                          title="Aperçu vidéo YouTube de l'article"
+                                          src={getYouTubeEmbedUrl(newBlog.videoUrl) || undefined}
+                                          className="h-full w-full"
+                                          loading="lazy"
+                                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                          allowFullScreen
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
                                   {newBlog.content 
                                     ? newBlog.content.replace(/!\[(IMAGE-[A-Z]+):(.*?)\]/g, '![$1]($2)')
                                     : "*Aucun contenu saisi pour le moment.*"
@@ -1471,6 +1503,7 @@ const Admin = () => {
                                     serviceId: blog.serviceId || '',
                                     title: blog.title,
                                     content: blog.content,
+                                    videoUrl: extractArticleVideoUrl(blog.content),
                                     tags: Array.isArray(blog.tags) ? blog.tags.join(', ') : '',
                                     readingTime: blog.readingTime
                                   });

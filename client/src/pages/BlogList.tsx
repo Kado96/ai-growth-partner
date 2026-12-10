@@ -33,7 +33,7 @@ const BlogList = () => {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between pb-12">
       <Header />
 
-        <main className="w-full max-w-7xl mx-auto pb-20 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <main className="w-full max-w-7xl mx-auto pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 py-8 sm:py-16 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -75,7 +75,7 @@ const BlogList = () => {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="min-w-0 rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 overflow-hidden flex flex-col group"
+                  className="w-full min-w-0 rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 overflow-hidden flex flex-col group"
                 >
                   <div className="relative aspect-video overflow-hidden bg-slate-100">
                     {imageUrl ? (
@@ -93,8 +93,8 @@ const BlogList = () => {
                     )}
                   </div>
 
-                  <div className="p-6 sm:p-7 flex flex-col flex-grow">
-                    <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
+                  <div className="p-4 sm:p-7 flex flex-col flex-grow min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mb-3">
                       <span className="flex items-center gap-1 font-semibold text-primary">
                         <Clock size={13} /> {blog.readingTime || 5} min
                       </span>

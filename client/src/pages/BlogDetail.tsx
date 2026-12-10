@@ -10,6 +10,7 @@ import { useConfig } from "@/hooks/use-config";
 import { useQuote } from "@/hooks/use-quote";
 import { API_URL, getMediaUrl } from "@/lib/api";
 import { normalizeTags } from "@/lib/normalizeConfig";
+import { extractArticleVideoUrl, getYouTubeEmbedUrl } from "@/lib/video";
 import axios from "axios";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -33,6 +34,8 @@ const BlogDetail = () => {
 
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const shareTitle = blog?.title || 'Kora Agency';
+    const articleVideoUrl = blog?.content ? extractArticleVideoUrl(blog.content) : '';
+    const articleVideoEmbedUrl = getYouTubeEmbedUrl(articleVideoUrl);
 
     const handleNativeShare = async () => {
         if (navigator.share) {
@@ -97,14 +100,14 @@ const BlogDetail = () => {
         <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
             <Header />
 
-            <div className="pt-28 pb-16 flex-grow">
-                <div className="container-narrow">
+            <div className="pt-8 sm:pt-28 pb-12 sm:pb-16 flex-grow w-full overflow-hidden">
+                <div className="container-narrow w-full px-4 sm:px-6 lg:px-8">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-8"
                     >
-                        <Link to="/blog" className="inline-flex items-center gap-2 text-primary font-semibold hover:underline mb-8">
+                        <Link to="/blog" className="inline-flex max-w-full items-center gap-2 text-primary font-semibold hover:underline mb-6 sm:mb-8 break-words">
                             <ArrowLeft size={16} /> Retour aux articles & expertises
                         </Link>
 
@@ -117,11 +120,11 @@ const BlogDetail = () => {
                             </span>
                         </div>
 
-                        <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-slate-900 mb-6 leading-tight">
+                        <h1 className="w-full max-w-4xl font-display font-extrabold text-[2.15rem] leading-[1.08] sm:text-4xl md:text-5xl text-slate-900 mb-5 sm:mb-6 break-words [overflow-wrap:anywhere]">
                             {blog.title}
                         </h1>
 
-                        <div className="flex items-center gap-4 text-slate-500 border-b border-slate-200 pb-8 text-sm">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-500 border-b border-slate-200 pb-6 sm:pb-8 text-sm">
                             <div className="flex items-center gap-2 font-medium">
                                 <User size={16} className="text-primary" />
                                 <span>{blog.author || "Kora Agency"}</span>
@@ -134,14 +137,14 @@ const BlogDetail = () => {
                         </div>
                     </motion.div>
 
-                    <div className="grid lg:grid-cols-3 gap-12 lg:gap-16">
-                        <div className="lg:col-span-2">
+                    <div className="grid w-full min-w-0 lg:grid-cols-3 gap-8 sm:gap-12 lg:gap-16">
+                        <div className="min-w-0 lg:col-span-2">
                             {blog.image && (
                                 <motion.div
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     transition={{ delay: 0.2 }}
-                                    className="mb-12 rounded-3xl overflow-hidden shadow-lg border border-slate-200"
+                                    className="mb-8 sm:mb-12 w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-200"
                                 >
                                     <img
                                         src={getMediaUrl(blog.image)}
@@ -151,7 +154,35 @@ const BlogDetail = () => {
                                 </motion.div>
                             )}
 
-                            <div className="prose prose-slate prose-lg max-w-none text-slate-800 font-body leading-relaxed">
+                            {articleVideoEmbedUrl && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.25 }}
+                                    className="mb-8 sm:mb-12 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-black shadow-lg"
+                                >
+                                    <div className="aspect-video w-full">
+                                        <iframe
+                                            title={`Vidéo YouTube : ${blog.title}`}
+                                            src={articleVideoEmbedUrl}
+                                            className="h-full w-full"
+                                            loading="lazy"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                            allowFullScreen
+                                        />
+                                    </div>
+                                    <a
+                                        href={articleVideoUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="block px-4 py-3 text-center text-sm font-semibold text-white hover:bg-white/10"
+                                    >
+                                        Ouvrir cette vidéo sur YouTube ↗
+                                    </a>
+                                </motion.div>
+                            )}
+
+                            <div className="prose prose-slate prose-base sm:prose-lg max-w-none w-full min-w-0 text-slate-800 font-body leading-relaxed break-words [overflow-wrap:anywhere]">
                                 <ReactMarkdown
                                     components={{
                                         h2: ({ node, ...props }) => <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-12 mb-6 border-b border-slate-200 pb-3" {...props} />,
@@ -162,7 +193,7 @@ const BlogDetail = () => {
                                         strong: ({ node, ...props }) => <strong className="text-slate-900 font-bold" {...props} />,
                                         img: ({ node, alt, src, ...props }) => {
                                             let finalSrc = src;
-                                            let alignClass = "block my-10 mx-auto rounded-3xl overflow-hidden shadow-lg border border-slate-200";
+                                            let alignClass = "block w-full my-8 sm:my-10 mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-200";
                                             let imgClass = "w-full h-auto object-cover hover:scale-105 transition-transform duration-700";
 
                                             if (src && alt?.startsWith('IMAGE')) {
@@ -177,17 +208,17 @@ const BlogDetail = () => {
 
                                             return (
                                                 <span className={alignClass}>
-                                                    <img
+                                            <img
                                                         src={finalSrc}
                                                         alt="Illustration"
-                                                        className={imgClass}
+                                                className={`${imgClass} max-w-full`}
                                                         {...props}
                                                     />
                                                 </span>
                                             );
                                         },
                                         blockquote: ({ node, ...props }) => (
-                                            <blockquote className="border-l-4 border-primary bg-primary/5 p-8 my-10 rounded-r-3xl italic text-lg sm:text-xl text-slate-900 font-serif" {...props} />
+                                            <blockquote className="border-l-4 border-primary bg-primary/5 p-4 sm:p-8 my-8 sm:my-10 rounded-r-2xl sm:rounded-r-3xl italic text-base sm:text-xl text-slate-900 font-serif break-words" {...props} />
                                         )
                                     }}
                                 >
@@ -198,8 +229,8 @@ const BlogDetail = () => {
                                 </ReactMarkdown>
                             </div>
 
-                            <div className="mt-16 pt-12 border-t border-slate-200">
-                                <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-md">
+                            <div className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-slate-200">
+                                <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-md">
                                     <h3 className="font-display font-bold text-2xl text-slate-900 mb-3">Prêt à propulser votre croissance ?</h3>
                                     <p className="text-slate-600 mb-6 text-sm sm:text-base">Contactez nos experts Kora Agency pour concevoir une stratégie digitale sur mesure adaptée à vos besoins spécifiques.</p>
                                     <Button variant="hero" onClick={() => openQuote(serviceId)}>
@@ -209,8 +240,8 @@ const BlogDetail = () => {
                             </div>
                         </div>
 
-                        <aside className="space-y-8">
-                            <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                        <aside className="min-w-0 space-y-6 sm:space-y-8">
+                            <div className="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm">
                                 <h3 className="font-display font-bold text-slate-900 mb-5 flex items-center gap-2">
                                     <Share2 size={18} className="text-primary" /> Partager l'article
                                 </h3>
@@ -242,7 +273,7 @@ const BlogDetail = () => {
                                 </div>
                             </div>
 
-                            <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                            <div className="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm">
                                 <h3 className="font-display font-bold text-slate-900 mb-5 flex items-center gap-2">
                                     <Tag size={18} className="text-primary" /> Tags stratégiques
                                 </h3>
@@ -255,7 +286,7 @@ const BlogDetail = () => {
                                 </div>
                             </div>
 
-                            <div className="bg-white p-7 rounded-3xl border border-primary/20 shadow-sm bg-gradient-to-b from-white to-primary/[0.03]">
+                            <div className="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-primary/20 shadow-sm bg-gradient-to-b from-white to-primary/[0.03]">
                                 <h4 className="font-display font-bold text-slate-900 mb-3">Solution complémentaire</h4>
                                 <div className="group block">
                                     <p className="text-primary font-bold mb-2">{suggestedService?.title}</p>
